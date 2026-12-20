@@ -4,7 +4,7 @@ install:
 	pip install -r requirements.txt
 
 carga:
-	python -m mee.senatran_paginas && python -m mee.senatran_ler && python -m mee.ibge_ler && python -m mee.bm_ler && python -m mee.itf_ler
+	python -m mee.senatran_paginas && python -m mee.senatran_ler && python -m mee.municipios && python -m mee.ibge_ler && python -m mee.bm_ler && python -m mee.itf_ler
 
 gold:
 	python -m mee.transformar

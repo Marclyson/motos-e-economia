@@ -1,0 +1,67 @@
+[
+  {
+    "NC": "Nível Territorial (Código)",
+    "NN": "Nível Territorial",
+    "MC": "Unidade de Medida (Código)",
+    "MN": "Unidade de Medida",
+    "V": "Valor",
+    "D1C": "Município (Código)",
+    "D1N": "Município",
+    "D2C": "Variável (Código)",
+    "D2N": "Variável",
+    "D3C": "Ano (Código)",
+    "D3N": "Ano"
+  },
+  {
+    "NC": "6",
+    "NN": "Município",
+    "MC": "40",
+    "MN": "Mil Reais",
+    "V": "60078764",
+    "D1C": "2611606",
+    "D1N": "Recife (PE)",
+    "D2C": "37",
+    "D2N": "Produto Interno Bruto a preços correntes",
+    "D3C": "2022",
+    "D3N": "2022"
+  },
+  {
+    "NC": "6",
+    "NN": "Município",
+    "MC": "40",
+    "MN": "Mil Reais",
+    "V": "66351305",
+    "D1C": "2611606",
+    "D1N": "Recife (PE)",
+    "D2C": "37",
+    "D2N": "Produto Interno Bruto a preços correntes",
+    "D3C": "2023",
+    "D3N": "2023"
+  },
+  {
+    "NC": "6",
+    "NN": "Município",
+    "MC": "40",
+    "MN": "Mil Reais",
+    "V": "1942161",
+    "D1C": "2600054",
+    "D1N": "Abreu e Lima (PE)",
+    "D2C": "37",
+    "D2N": "Produto Interno Bruto a preços correntes",
+    "D3C": "2022",
+    "D3N": "2022"
+  },
+  {
+    "NC": "6",
+    "NN": "Município",
+    "MC": "40",
+    "MN": "Mil Reais",
+    "V": "2129775",
+    "D1C": "2600054",
+    "D1N": "Abreu e Lima (PE)",
+    "D2C": "37",
+    "D2N": "Produto Interno Bruto a preços correntes",
+    "D3C": "2023",
+    "D3N": "2023"
+  }
+]

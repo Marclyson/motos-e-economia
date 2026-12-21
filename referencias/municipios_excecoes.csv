@@ -1,0 +1,52 @@
+uf,nome_senatran,codigo_ibge,motivo
+BA,LAGEDO DO TABOCAL,2919058,grafia antiga (Lajedo do Tabocal)
+BA,SANTA TERESINHA,2928505,grafia (Santa Terezinha)
+GO,BOM JESUS,5203500,nome curto (Bom Jesus de Goiás)
+MA,GOVERNADOR EDISON LOBAO,2104552,renomeado (Ribeirãozinho do Maranhão); a Senatran usa o nome antigo
+MG,AMPARO DA SERRA,3102506,grafia (Amparo do Serra)
+MG,BARAO D0 MONTE ALTO,3105509,erro de digitação com zero (Barão do Monte Alto)
+MG,BRASOPOLIS,3108909,grafia antiga até mar/2023 (Brazópolis)
+MG,GOUVEA,3127602,grafia antiga até fev/2024 (Gouveia)
+MG,QUELUZITA,3153806,grafia (Queluzito)
+MT,POXOREO,5107008,grafia antiga até fev/2022 (Poxoréu)
+MT,SANTO ANTONIO DO LEVERGER,5107800,grafia (Santo Antônio de Leverger)
+MT,VILA BELA DA SANTISSIMA TRINDA,5105507,nome cortado (Vila Bela da Santíssima Trindade)
+PA,ELDORADO DOS CARAJAS,1502954,grafia (Eldorado do Carajás)
+PA,SANTA ISABEL DO PARA,1506500,grafia (Santa Izabel do Pará)
+PB,CAMPO DE SANTANA,2516409,renomeado (Tacima); a Senatran troca em dez/2016
+PB,SANTAREM,2513653,renomeado (Joca Claudino); a Senatran usa o nome antigo
+PB,SAO DOMINGOS DE POMBAL,2513968,renomeado (São Domingos); a Senatran usa o nome antigo
+PE,BELEM DE SAO FRANCISCO,2601607,grafia (Belém do São Francisco)
+PE,IGUARACI,2606903,grafia antiga (Iguaracy)
+PE,LAGOA DO ITAENGA,2608503,grafia (Lagoa de Itaenga)
+PI,SAO FRANCISCO DE ASSIS DO PIAU,2209658,nome cortado (São Francisco de Assis do Piauí)
+PR,BELA VISTA DO CAROBA,4102752,grafia (Bela Vista da Caroba)
+PR,MUNHOZ DE MELLO,4116307,grafia antiga (Munhoz de Melo)
+PR,PINHAL DO SAO BENTO,4119251,grafia (Pinhal de São Bento)
+PR,SANTA CRUZ DO MONTE CASTELO,4123303,grafia (Santa Cruz de Monte Castelo)
+RJ,ARMACAO DE BUZIOS,3300233,grafia antiga até jan/2022 (Armação dos Búzios)
+RJ,PARATI,3303807,grafia antiga (Paraty)
+RJ,TRAJANO DE MORAIS,3305901,grafia (Trajano de Moraes)
+RN,ARES,2401206,grafia antiga (Arez)
+RN,BOA SAUDE,2405306,renomeado (Januário Cicco); a Senatran usa o nome antigo
+RN,LAGOA DANTA,2406205,grafia (Lagoa d'Anta)
+RO,NOVA DO MAMORE,1100338,grafia antiga até fev/2022 (Nova Mamoré)
+RR,SAO LUIZ,1400605,nome curto (São Luiz do Anauá)
+RS,SANTANA DO LIVRAMENTO,4317103,grafia (Sant'Ana do Livramento)
+SC,BALNEARIO DE PICARRAS,4212809,grafia (Balneário Piçarras)
+SC,LAGEADO GRANDE,4209458,grafia antiga (Lajeado Grande)
+SC,PRESIDENTE CASTELO BRANCO,4213906,grafia (Presidente Castello Branco)
+SC,SAO LOURENCO D'OESTE,4216909,grafia (São Lourenço do Oeste)
+SC,SAO MIGUEL D'OESTE,4217204,grafia (São Miguel do Oeste)
+SE,AMPARO DE SAO FRANCISCO,2800100,grafia (Amparo do São Francisco)
+SP,EMBU,3515004,renomeado (Embu das Artes); a Senatran troca em abr/2022
+TO,COUTO DE MAGALHAES,1706001,grafia (Couto Magalhães)
+TO,FORTALEZA DO TABOCAO,1708254,renomeado (Tabocão); a Senatran usa o nome antigo
+TO,SAO VALERIO DA NATIVIDADE,1720499,renomeado (São Valério); a Senatran usa o nome antigo
+SP,IBITIUVA,,distrito de Pitangueiras e não município; 1 veículo de nov/2024 a mai/2025; fica só no total da UF
+DF,MUNICIPIO NAO INFORMADO,,sem município; fica só no total da UF
+MA,MUNICIPIO NAO INFORMADO,,sem município; fica só no total da UF
+MG,MUNICIPIO NAO INFORMADO,,sem município; fica só no total da UF
+RJ,MUNICIPIO NAO INFORMADO,,sem município; fica só no total da UF
+SC,MUNICIPIO NAO INFORMADO,,sem município; fica só no total da UF
+SP,MUNICIPIO NAO INFORMADO,,sem município; fica só no total da UF

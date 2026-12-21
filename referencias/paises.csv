@@ -1,0 +1,57 @@
+iso3,nome,destacado,grupo
+ALB,Albânia,nao,
+ARG,Argentina,sim,emergente
+ARM,Armênia,nao,
+AUS,Austrália,nao,
+AUT,Áustria,nao,
+AZE,Azerbaijão,nao,
+BEL,Bélgica,nao,
+BGR,Bulgária,nao,
+BIH,Bósnia e Herzegovina,nao,
+BRA,Brasil,sim,emergente
+CAN,Canadá,nao,
+CHE,Suíça,nao,
+CHL,Chile,sim,emergente
+CHN,China,nao,
+COL,Colômbia,sim,emergente
+CRI,Costa Rica,nao,
+CZE,Tchéquia,nao,
+DEU,Alemanha,sim,desenvolvido
+DNK,Dinamarca,nao,
+ESP,Espanha,sim,desenvolvido
+EST,Estônia,nao,
+FIN,Finlândia,nao,
+FRA,França,nao,
+GBR,Reino Unido,sim,desenvolvido
+GEO,Geórgia,nao,
+GRC,Grécia,sim,desenvolvido
+HRV,Croácia,nao,
+HUN,Hungria,nao,
+IND,Índia,sim,emergente
+IRL,Irlanda,nao,
+ISL,Islândia,nao,
+ISR,Israel,nao,
+ITA,Itália,sim,desenvolvido
+JPN,Japão,sim,desenvolvido
+KAZ,Cazaquistão,nao,
+KOR,Coreia do Sul,sim,desenvolvido
+LIE,Liechtenstein,nao,
+LTU,Lituânia,nao,
+LUX,Luxemburgo,nao,
+LVA,Letônia,nao,
+MAR,Marrocos,sim,emergente
+MDA,Moldávia,nao,
+MEX,México,sim,emergente
+MKD,Macedônia do Norte,nao,
+MLT,Malta,nao,
+MNE,Montenegro,nao,
+NLD,Países Baixos,nao,
+NOR,Noruega,nao,
+POL,Polônia,nao,
+PRT,Portugal,nao,
+ROU,Romênia,nao,
+SRB,Sérvia,nao,
+SVK,Eslováquia,nao,
+SVN,Eslovênia,nao,
+SWE,Suécia,nao,
+TUR,Turquia,sim,emergente

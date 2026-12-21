@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.4.0/schema.json",
+  "name": "dica_pais",
+  "displayName": "Dica: país",
+  "displayOption": "ActualSize",
+  "height": 236,
+  "width": 300,
+  "type": "Tooltip",
+  "visibility": "HiddenInViewMode"
+}

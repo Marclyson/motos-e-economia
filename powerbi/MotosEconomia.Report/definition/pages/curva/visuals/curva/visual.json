@@ -1,0 +1,338 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "curva",
+  "position": {
+    "x": 96,
+    "y": 192,
+    "z": 3200,
+    "height": 442,
+    "width": 700,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Países"
+                    }
+                  },
+                  "Property": "País"
+                }
+              },
+              "queryRef": "Países.País",
+              "nativeQueryRef": "País"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Países"
+                    }
+                  },
+                  "Property": "Destaque"
+                }
+              },
+              "queryRef": "Países.Destaque",
+              "nativeQueryRef": "Destaque"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Motos por mil (país)"
+                }
+              },
+              "queryRef": "_Medidas.Motos por mil (país)",
+              "nativeQueryRef": "Motos por mil (país)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "PIB PPC (país)"
+                }
+              },
+              "queryRef": "_Medidas.PIB PPC (país)",
+              "nativeQueryRef": "PIB PPC (país)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Estimativa do H1"
+                }
+              },
+              "queryRef": "_Medidas.Estimativa do H1",
+              "nativeQueryRef": "Estimativa do H1"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Intercepto do H1"
+                }
+              },
+              "queryRef": "_Medidas.Intercepto do H1",
+              "nativeQueryRef": "Intercepto do H1"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"transform\": [\n    {\n      \"filter\": \"isValid(datum[''PIB PPC (país)'']) && isValid(datum[''Motos por mil (país)'']) && datum[''PIB PPC (país)''] > 0 && datum[''Motos por mil (país)''] > 0\"\n    },\n    {\n      \"calculate\": \"datum[''País''] == ''Brasil'' ? ''Brasil'' : datum[''Destaque'']\",\n      \"as\": \"papel\"\n    },\n    {\n      \"calculate\": \"exp(datum[''Intercepto do H1''] + datum[''Estimativa do H1''] * log(datum[''PIB PPC (país)'']))\",\n      \"as\": \"prevista\"\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"line\",\n        \"color\": \"#191919\",\n        \"strokeWidth\": 1.5,\n        \"strokeDash\": [\n          6,\n          4\n        ]\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"PIB per capita PPC (US$ internacional de 2021, escala log)\",\n          \"axis\": {\n            \"values\": [\n              2000,\n              5000,\n              10000,\n              20000,\n              50000,\n              100000\n            ],\n            \"format\": \"~s\",\n            \"labelFlush\": false\n          },\n          \"field\": \"PIB PPC (país)\"\n        },\n        \"y\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"Motos por mil hab. (log)\",\n          \"axis\": {\n            \"values\": [\n              1,\n              2,\n              5,\n              10,\n              20,\n              50,\n              100,\n              200,\n              500\n            ],\n            \"format\": \"~s\"\n          },\n          \"field\": \"prevista\"\n        },\n        \"order\": {\n          \"field\": \"PIB PPC (país)\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"circle\",\n        \"stroke\": \"#FFFFFF\",\n        \"strokeWidth\": 1,\n        \"cursor\": \"pointer\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"PIB per capita PPC (US$ internacional de 2021, escala log)\",\n          \"axis\": {\n            \"values\": [\n              2000,\n              5000,\n              10000,\n              20000,\n              50000,\n              100000\n            ],\n            \"format\": \"~s\",\n            \"labelFlush\": false\n          },\n          \"field\": \"PIB PPC (país)\"\n        },\n        \"y\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"Motos por mil hab. (log)\",\n          \"axis\": {\n            \"values\": [\n              1,\n              2,\n              5,\n              10,\n              20,\n              50,\n              100,\n              200,\n              500\n            ],\n            \"format\": \"~s\"\n          },\n          \"field\": \"Motos por mil (país)\"\n        },\n        \"color\": {\n          \"field\": \"papel\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              \"Brasil\",\n              \"Destacado\",\n              \"Outros países\"\n            ],\n            \"range\": [\n              \"#F2C811\",\n              \"#191919\",\n              \"#C8C6C4\"\n            ]\n          },\n          \"legend\": {\n            \"orient\": \"bottom\",\n            \"direction\": \"horizontal\",\n            \"title\": null\n          }\n        },\n        \"size\": {\n          \"condition\": {\n            \"test\": \"datum.papel == ''Brasil''\",\n            \"value\": 160\n          },\n          \"value\": 70\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.19\n            },\n            {\n              \"test\": \"datum[''Motos por mil (país)__highlightStatus''] == ''off''\",\n              \"value\": 0.19\n            }\n          ],\n          \"value\": 0.95\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"País\"\n          },\n          {\n            \"field\": \"Motos por mil (país)\",\n            \"type\": \"quantitative\",\n            \"title\": \"Motos por mil hab.\",\n            \"format\": \",.1f\"\n          },\n          {\n            \"field\": \"PIB PPC (país)\",\n            \"type\": \"quantitative\",\n            \"title\": \"PIB per capita PPC (US$)\",\n            \"format\": \",.0f\"\n          }\n        ]\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum.papel != ''Outros países''\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"fontSize\": 9,\n        \"align\": \"left\",\n        \"dx\": 7,\n        \"dy\": -1,\n        \"color\": \"#191919\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"PIB per capita PPC (US$ internacional de 2021, escala log)\",\n          \"axis\": {\n            \"values\": [\n              2000,\n              5000,\n              10000,\n              20000,\n              50000,\n              100000\n            ],\n            \"format\": \"~s\",\n            \"labelFlush\": false\n          },\n          \"field\": \"PIB PPC (país)\"\n        },\n        \"y\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"Motos por mil hab. (log)\",\n          \"axis\": {\n            \"values\": [\n              1,\n              2,\n              5,\n              10,\n              20,\n              50,\n              100,\n              200,\n              500\n            ],\n            \"format\": \"~s\"\n          },\n          \"field\": \"Motos por mil (país)\"\n        },\n        \"text\": {\n          \"field\": \"País\"\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.2\n            },\n            {\n              \"test\": \"datum[''Motos por mil (país)__highlightStatus''] == ''off''\",\n              \"value\": 0.2\n            }\n          ],\n          \"value\": 1.0\n        }\n      }\n    },\n    {\n      \"data\": {\n        \"values\": [\n          {}\n        ]\n      },\n      \"mark\": {\n        \"type\": \"text\",\n        \"fontSize\": 9,\n        \"color\": \"#605E5C\",\n        \"align\": \"right\",\n        \"baseline\": \"bottom\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"value\": {\n            \"expr\": \"width - 4\"\n          }\n        },\n        \"y\": {\n          \"value\": {\n            \"expr\": \"height - 4\"\n          }\n        },\n        \"text\": {\n          \"value\": \"Tracejado: reta do teste H1 (média de 2015 a 2019)\"\n        }\n      }\n    }\n  ],\n  \"width\": 676,\n  \"height\": 388\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"locale\": {\n    \"number\": {\n      \"decimal\": \",\",\n      \"thousands\": \".\",\n      \"grouping\": [\n        3\n      ],\n      \"currency\": [\n        \"R$ \",\n        \"\"\n      ]\n    },\n    \"time\": {\n      \"dateTime\": \"%A, %e de %B de %Y. %X\",\n      \"date\": \"%d/%m/%Y\",\n      \"time\": \"%H:%M:%S\",\n      \"periods\": [\n        \"AM\",\n        \"PM\"\n      ],\n      \"days\": [\n        \"domingo\",\n        \"segunda\",\n        \"terça\",\n        \"quarta\",\n        \"quinta\",\n        \"sexta\",\n        \"sábado\"\n      ],\n      \"shortDays\": [\n        \"dom\",\n        \"seg\",\n        \"ter\",\n        \"qua\",\n        \"qui\",\n        \"sex\",\n        \"sáb\"\n      ],\n      \"months\": [\n        \"janeiro\",\n        \"fevereiro\",\n        \"março\",\n        \"abril\",\n        \"maio\",\n        \"junho\",\n        \"julho\",\n        \"agosto\",\n        \"setembro\",\n        \"outubro\",\n        \"novembro\",\n        \"dezembro\"\n      ],\n      \"shortMonths\": [\n        \"jan\",\n        \"fev\",\n        \"mar\",\n        \"abr\",\n        \"mai\",\n        \"jun\",\n        \"jul\",\n        \"ago\",\n        \"set\",\n        \"out\",\n        \"nov\",\n        \"dez\"\n      ]\n    }\n  },\n  \"autosize\": {\n    \"type\": \"fit\",\n    \"contains\": \"padding\"\n  },\n  \"background\": \"transparent\",\n  \"font\": \"Segoe UI, Open Sans, sans-serif\",\n  \"view\": {\n    \"stroke\": null\n  },\n  \"axis\": {\n    \"labelColor\": \"#605E5C\",\n    \"titleColor\": \"#605E5C\",\n    \"labelFontSize\": 10,\n    \"titleFontSize\": 10,\n    \"titleFontWeight\": \"normal\",\n    \"gridColor\": \"#EDEBE9\",\n    \"domain\": false,\n    \"tickColor\": \"#E1DFDD\"\n  },\n  \"legend\": {\n    \"labelColor\": \"#605E5C\",\n    \"titleColor\": \"#605E5C\",\n    \"labelFontSize\": 10,\n    \"symbolType\": \"circle\",\n    \"labelLimit\": 320\n  },\n  \"bar\": {\n    \"cornerRadiusEnd\": 0\n  },\n  \"line\": {\n    \"strokeWidth\": 2\n  }\n}'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "250D"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "locale": {
+              "expr": {
+                "Literal": {
+                  "Value": "'pt-BR'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Motos por mil habitantes e renda, um ponto por país'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#191919'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Motos por mil habitantes e renda, um ponto por país'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dica_pais'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

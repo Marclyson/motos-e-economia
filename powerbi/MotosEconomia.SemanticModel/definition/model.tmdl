@@ -1,0 +1,32 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["PastaGold","Países", "Países por ano", "Amostra do H1", "Curva do H1", "Brasil nas duas fontes", "Recortes da curva", "UFs", "Lugares", "Municípios", "Municípios por ano", "Frota mensal", "Meses", "Testes", "Rótulos dos testes", "Fontes", "_Medidas"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Países'
+ref table 'Países por ano'
+ref table 'Amostra do H1'
+ref table 'Curva do H1'
+ref table 'Brasil nas duas fontes'
+ref table 'Recortes da curva'
+ref table UFs
+ref table Lugares
+ref table 'Municípios'
+ref table 'Municípios por ano'
+ref table 'Frota mensal'
+ref table Meses
+ref table Testes
+ref table 'Rótulos dos testes'
+ref table Fontes
+ref table _Medidas
+

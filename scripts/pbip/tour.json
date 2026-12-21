@@ -1,0 +1,224 @@
+{
+  "paginas": {
+    "curva": {
+      "sigla": "cu",
+      "passos": [
+        {
+          "visual": "placar",
+          "lado": "baixo",
+          "titulo": "Placar da página",
+          "mostra": "A inclinação do teste H1, quantos países estão na curva, a inclinação do recorte escolhido e o Brasil.",
+          "ler": "O H1 deu b = {Estimativa do H1:s2}, com intervalo de {IC inferior do H1:s2} a {IC superior do H1:s2}. Como o intervalo inclui o zero, os dados não descartam que a renda não tenha relação com as motos entre esses países.",
+          "logica": "b é a inclinação de ln(motos por mil) contra ln(PIB per capita PPC): b = −0,5 diria que 10 % a mais de renda vêm com uns 5 % a menos de motos.",
+          "medidas": "[Estimativa do H1], [IC inferior do H1], [IC superior do H1], [p do H1], [Países na curva], [Inclinação no recorte] e [Motos por mil do Brasil].",
+          "atencao": "O H1 é fixo: média de 2015 a 2019, {n do H1:0} países. A inclinação do recorte ({Inclinação no recorte:s2}) muda com os filtros e não tem teste."
+        },
+        {
+          "visual": "curva",
+          "lado": "direita",
+          "titulo": "A curva dos países",
+          "mostra": "Um ponto por país em {Recorte da curva (texto)}: {Países na curva:0} países. O Brasil está em amarelo, com {Motos por mil do Brasil:0} motos por mil habitantes.",
+          "ler": "Os dois eixos estão em escala log, como no teste. O tracejado é a reta do H1. Passe o mouse num ponto para ver os números do país e clique para levá-lo ao placar.",
+          "logica": "Na média de 2015 a 2019, entram os países do teste H1 (sem microestados). Num ano, entram todos os países do ITF com motos e PIB naquele ano.",
+          "medidas": "[Motos por mil (país)], [PIB PPC (país)], [Estimativa do H1] e [Intercepto do H1].",
+          "atencao": "O ITF quase não tem países abaixo de US$ 15 mil PPC: a curva fala do lado de renda média alta e alta."
+        },
+        {
+          "visual": "conclusao",
+          "lado": "esquerda",
+          "titulo": "O que isso quer dizer",
+          "mostra": "O veredito do H1, como saiu no pré-registro, e uma leitura do recorte escolhido.",
+          "ler": "A primeira parte não muda com os filtros. A segunda descreve os {Países na curva:0} países do recorte, sem teste.",
+          "logica": "A força da relação vem do r: abaixo de 0,1 desprezível, até 0,3 fraca, até 0,5 moderada e forte acima disso. Neste recorte, r = {Correlação no recorte:s2}.",
+          "medidas": "[Confirma do H1], [Inclinação no recorte], [Correlação no recorte] e [Força no recorte].",
+          "atencao": "Recorte escolhido depois de ver o dado vira descrição, nunca teste."
+        },
+        {
+          "visual": "floresta_h1",
+          "lado": "esquerda",
+          "titulo": "O H1 e as robustezes",
+          "mostra": "Os sete testes do H1: o principal, três robustezes e três exploratórios.",
+          "ler": "O quadrado é a estimativa e a linha, o intervalo de 95 %. Intervalo que cruza o zero quer dizer que os dados não descartam relação nula. Dentro de cada país, b = {Estimativa do H1_painel:s2}.",
+          "logica": "As robustezes repetem o teste de outro jeito: com postos (Spearman), sem os países com quebra de série e dentro de cada país, de 1994 a 2024.",
+          "medidas": "[Estimativa do teste], [IC inferior do teste], [IC superior do teste], [p do teste] e [Resultado do teste].",
+          "atencao": "b e rho dividem o eixo, mas não têm a mesma unidade: compare cada teste com o zero, não um com o outro."
+        }
+      ]
+    },
+    "trajetorias": {
+      "sigla": "tr",
+      "passos": [
+        {
+          "visual": "placar",
+          "lado": "baixo",
+          "titulo": "Placar da página",
+          "mostra": "O teste dentro de cada país, quantos países estão escolhidos, quantos terminaram com menos motos e o Brasil no último ano.",
+          "ler": "Dentro de cada país, b = {Estimativa do H1_painel:s2} (IC de {IC inferior do H1_painel:s2} a {IC superior do H1_painel:s2}). Dos {Países com trajetória:0} escolhidos, {Países que perderam motos:0} terminaram com menos motos.",
+          "logica": "O teste de painel compara cada país com ele mesmo ao longo do tempo, com efeitos de país e de ano: responde se enriquecer vem junto com perder motos.",
+          "medidas": "[Estimativa do H1_painel], [Países com trajetória], [Países que perderam motos] e [Motos por mil no último ano].",
+          "atencao": "O teste usa todos os países do ITF e fica fixo. As contagens seguem os países escolhidos na gaveta."
+        },
+        {
+          "visual": "trajetorias",
+          "lado": "direita",
+          "titulo": "Uma linha por país",
+          "mostra": "Motos por mil habitantes de cada país escolhido, ano a ano, de 1994 a 2025.",
+          "ler": "Linha que desce: o país perdeu motos por habitante. O Brasil (amarelo) só tem dados de 2010 em diante. Passe o mouse para ver o ano.",
+          "logica": "Frota do ITF/OCDE dividida pela população. O Brasil usa a Senatran de 2013 em diante (motocicleta + motoneta) e o ITF de 2010 a 2012.",
+          "medidas": "[Motos por mil (ano)], [Carros por mil (ano)] e [PIB PPC (ano)].",
+          "atencao": "Salto de um ano para o outro pode ser quebra de série no registro do país, não frota nova."
+        },
+        {
+          "visual": "caminhos",
+          "lado": "esquerda",
+          "titulo": "O caminho de cada país",
+          "mostra": "Os mesmos países no plano renda × motos: cada ponto é um ano.",
+          "ler": "O caminho anda para a direita quando o país enriquece. Se subir junto, o país ganhou motos com a renda; se descer, perdeu.",
+          "logica": "Mesmas medidas da página anterior, com o PIB per capita PPC do Banco Mundial no eixo horizontal, em escala log.",
+          "medidas": "[Motos por mil (ano)] e [PIB PPC (ano)].",
+          "atencao": "Caminhos que vão em direções diferentes, com renda subindo em todos, são o que o teste de painel resume."
+        }
+      ]
+    },
+    "razao": {
+      "sigla": "ra",
+      "passos": [
+        {
+          "visual": "placar",
+          "lado": "baixo",
+          "titulo": "Placar da página",
+          "mostra": "O teste exploratório da razão moto/carro, quantos lugares têm mais motos que carros, o Brasil e a maior razão.",
+          "ler": "No exploratório, b = {Estimativa do H1_razao:s2} (IC de {IC inferior do H1_razao:s2} a {IC superior do H1_razao:s2}). O Brasil tem {Razão moto/carro do Brasil:2} motos por carro neste recorte.",
+          "logica": "Razão = motos por mil habitantes ÷ carros por mil habitantes. Acima de 1, há mais motos que carros.",
+          "medidas": "[Estimativa do H1_razao], [Países com mais motos que carros], [UFs com mais motos que carros], [Razão moto/carro do Brasil] e [Maior razão moto/carro].",
+          "atencao": "Exploratório: o teste levanta pergunta e não vira conclusão."
+        },
+        {
+          "visual": "razao",
+          "lado": "direita",
+          "titulo": "Países e UFs no mesmo eixo",
+          "mostra": "{Países no gráfico:0} países (círculos) e {UFs no gráfico:0} UFs (quadrados) em {Recorte da curva (texto)}.",
+          "ler": "Quanto mais à direita, mais renda; quanto mais alto, mais motos por carro. A linha do 1 separa onde há mais motos que carros.",
+          "logica": "A renda da UF em PPC é o PIB PPC do Brasil vezes a razão entre o PIB per capita da UF e o do Brasil no mesmo ano. As UFs só aparecem de 2013 a 2023.",
+          "medidas": "[Razão moto/carro], [PIB PPC (lugar)], [Motos por mil (lugar)] e [Carros por mil (lugar)].",
+          "atencao": "A conversão da UF supõe o mesmo poder de compra no Brasil inteiro, o que não é verdade: leia a posição da UF como aproximada."
+        },
+        {
+          "visual": "ranking",
+          "lado": "esquerda",
+          "titulo": "Onde há mais motos por carro",
+          "mostra": "Os oito lugares com a maior razão no recorte. Hoje, o primeiro é {Lugar com a maior razão}, com {Maior razão moto/carro:2} motos por carro.",
+          "ler": "Compare a razão com as duas colunas ao lado: razão alta pode vir de muita moto ou de pouco carro.",
+          "logica": "Mesmas medidas do gráfico, ordenadas pela razão.",
+          "medidas": "[Razão moto/carro], [Motos por mil (lugar)] e [Carros por mil (lugar)].",
+          "atencao": "Use o filtro Países e UFs da gaveta para comparar só alguns lugares."
+        }
+      ]
+    },
+    "municipios": {
+      "sigla": "mu",
+      "passos": [
+        {
+          "visual": "placar",
+          "lado": "baixo",
+          "titulo": "Placar da página",
+          "mostra": "O resultado do H2 e a participação mediana das motos no quinto mais pobre e no quinto mais rico dos municípios do filtro.",
+          "ler": "Em 2022, rho = {Estimativa do H2:s2} nos {n do H2:0} municípios. No filtro, o quinto mais pobre tem {Participação mediana no quinto mais pobre:%1} de motos na frota e o mais rico, {Participação mediana no quinto mais rico:%1}.",
+          "logica": "rho é a correlação de postos de Spearman: −1 seria o município mais pobre sempre com mais moto na frota. O quinto mais pobre são os 20 % de municípios com menor PIB per capita do filtro.",
+          "medidas": "[Estimativa do H2], [Participação mediana no quinto mais pobre], [Participação mediana no quinto mais rico] e [Correlação de postos no filtro].",
+          "atencao": "O H2 é fixo em 2022. O Spearman do filtro ({Correlação de postos no filtro:s2}) muda com ano, região e UF."
+        },
+        {
+          "visual": "mapa",
+          "lado": "direita",
+          "titulo": "O mapa da moto",
+          "mostra": "{Municípios no mapa:0} municípios, cada um no seu centro geográfico, coloridos pela participação das motos na frota.",
+          "ler": "Mais escuro, mais moto na frota. A mediana do filtro é {Participação mediana dos municípios:%1}.",
+          "logica": "Participação = motocicleta + motoneta ÷ frota total, em dezembro do ano escolhido. Centro do município pela API de malhas do IBGE.",
+          "medidas": "[Participação das motos], [PIB per capita municipal], [Motos por mil hab. (municípios)] e [População (municípios)].",
+          "atencao": "As faixas de cor são fixas, com os limites na legenda: não mudam com o filtro, para dar para comparar regiões."
+        },
+        {
+          "visual": "dispersao_municipios",
+          "lado": "esquerda",
+          "titulo": "Renda contra a fatia das motos",
+          "mostra": "Um ponto por município, com o PIB per capita em escala log e a participação das motos. O Recife está em amarelo.",
+          "ler": "A linha preta é a tendência. Se desce, a moto pesa menos na frota onde a renda é maior.",
+          "logica": "PIB municipal corrente do IBGE ÷ população. A tendência é uma regressão local (loess), só para guiar o olho.",
+          "medidas": "[PIB per capita municipal] e [Participação das motos].",
+          "atencao": "Fatia menor não quer dizer menos motos: as motos por mil habitantes sobem com a renda (rho = {Estimativa do H2_motos_por_mil:s2}), e os carros sobem mais."
+        }
+      ]
+    },
+    "recife": {
+      "sigla": "re",
+      "passos": [
+        {
+          "visual": "placar",
+          "lado": "baixo",
+          "titulo": "Placar da página",
+          "mostra": "Motos e automóveis de {Município em foco} no último mês e a variação desde jan/2013.",
+          "ler": "As motos variaram {Crescimento de motos no município:s%} e os automóveis {Crescimento de automóveis no município:s%}. A moto é {Participação das motos no município no último mês:%1} da frota.",
+          "logica": "Motos = motocicleta + motoneta da Senatran. Automóveis = só automóvel, como no Detran-PE. Ciclomotor fica à parte.",
+          "medidas": "[Motos no município no último mês], [Crescimento de motos no município], [Crescimento de automóveis no município] e [Participação das motos no município no último mês].",
+          "atencao": "O último mês é {Último mês:m}, o mais recente publicado pela Senatran."
+        },
+        {
+          "visual": "frota_municipio",
+          "lado": "direita",
+          "titulo": "Motos e automóveis, mês a mês",
+          "mostra": "A frota registrada em {Município em foco}, de jan/2013 a {Último mês:m}.",
+          "ler": "Compare a inclinação das duas linhas. Hoje são {Motos por automóvel no município no último mês:2} motos por automóvel.",
+          "logica": "Soma da frota da Senatran do município em cada mês.",
+          "medidas": "[Motos no município], [Automóveis no município] e [Ciclomotores no município].",
+          "atencao": "Frota registrada não é frota que circula: veículo parado ou perdido continua no registro."
+        },
+        {
+          "visual": "indices",
+          "lado": "esquerda",
+          "titulo": "O ritmo, lado a lado",
+          "mostra": "Motos e automóveis do município, da UF e do Brasil, todos começando em 100 em jan/2013.",
+          "ler": "Linha amarela acima da cinza: o município cresceu mais rápido que o Brasil. As motos da UF variaram {Crescimento de motos na UF:s%}; as do Brasil, {Crescimento de motos no Brasil:s%}.",
+          "logica": "Índice = frota do mês ÷ frota de jan/2013 × 100.",
+          "medidas": "[Índice de motos no município], [Índice de motos na UF], [Índice de motos no Brasil] e os índices de automóveis.",
+          "atencao": "Sem marcos de calendário: nenhuma data, como a chegada dos aplicativos, foi conferida em fonte primária."
+        }
+      ]
+    },
+    "como_ler": {
+      "sigla": "cl",
+      "passos": [
+        {
+          "visual": "testes",
+          "lado": "baixo",
+          "titulo": "Os testes, como saíram",
+          "mostra": "Os 11 testes do pré-registro, em negrito os dois principais.",
+          "ler": "H1 não confirma (b = {Estimativa do H1:s2}, p = {p do H1:2}); H2 confirma (rho = {Estimativa do H2:s2}). O resto testa a robustez ou levanta perguntas.",
+          "logica": "Hipóteses, amostras e testes foram escritos antes de cruzar frota e renda. Nada foi tirado depois de ver o resultado.",
+          "medidas": "[Estimativa do teste], [IC inferior do teste], [IC superior do teste], [p do teste] e [n do teste].",
+          "atencao": "Exploratório não vira manchete: serve para o próximo estudo."
+        },
+        {
+          "visual": "limites",
+          "lado": "direita",
+          "titulo": "O que o estudo não mostra",
+          "mostra": "Os limites: associação não é causa, a faixa de renda do ITF, as aproximações do Brasil e das UFs e a ausência de marcos no Recife.",
+          "ler": "Leia antes de citar qualquer número do painel.",
+          "logica": "Em 2014, o Brasil tinha {Motos por mil do Brasil na Senatran em 2014:1} motos por mil pela Senatran e {Motos por mil do Brasil no ITF em 2014:1} pelo ITF; o painel usa a Senatran desde 2013.",
+          "medidas": "[Motos por mil do Brasil na Senatran em 2014] e [Motos por mil do Brasil no ITF em 2014].",
+          "atencao": "Tema sensível no Recife: o estudo trata a moto como questão econômica, sem culpar quem pilota."
+        },
+        {
+          "visual": "fontes",
+          "lado": "esquerda",
+          "titulo": "Fontes e licenças",
+          "mostra": "As quatro fontes, com o conjunto, a licença e o endereço.",
+          "ler": "Os dados de países vêm do ITF/OCDE, com a referência que a OCDE pede.",
+          "logica": "Tudo é dado aberto e público; nenhum dado pessoal do Renavam entra.",
+          "medidas": "Tabela Fontes (gold/dim_fonte).",
+          "atencao": "Ao reaproveitar os números, cite as fontes como estão aqui."
+        }
+      ]
+    }
+  }
+}

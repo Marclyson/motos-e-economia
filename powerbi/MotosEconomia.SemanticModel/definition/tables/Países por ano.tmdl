@@ -1,0 +1,83 @@
+/// Frota e renda por país e ano, de 1994 a 2026 (gold/gold_pais_ano, Brasil pela Senatran desde 2013)
+table 'Países por ano'
+	lineageTag: 9a9b93ee-cf36-503f-8ab1-84f589d9fc98
+
+	column iso3
+		dataType: string
+		isHidden
+		lineageTag: a83ebc94-dc5e-5bf5-948c-8db77482c4ab
+		summarizeBy: none
+		sourceColumn: iso3
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: c9313a79-884b-5af6-bb86-696a18cb9de8
+		summarizeBy: none
+		sourceColumn: Ano
+
+	/// Motos por mil habitantes (ITF 2WHEELERS; Brasil: motocicleta + motoneta da Senatran de 2013 em diante)
+	column motos_por_mil
+		dataType: double
+		isHidden
+		lineageTag: cfd1e901-13f7-576e-8008-0dad905b5693
+		summarizeBy: none
+		sourceColumn: motos_por_mil
+
+	/// B = quebra de série no ITF
+	column status_motos
+		dataType: string
+		isHidden
+		lineageTag: e5f94218-5a19-5381-b178-80fcd7638fee
+		summarizeBy: none
+		sourceColumn: status_motos
+
+	column carros_por_mil
+		dataType: double
+		isHidden
+		lineageTag: 2a15a766-f181-5e6f-97d2-d321fc9d84f4
+		summarizeBy: none
+		sourceColumn: carros_por_mil
+
+	/// PIB per capita PPC, dólar internacional de 2021
+	column pib_ppc
+		dataType: double
+		isHidden
+		lineageTag: 5ecd5f33-6894-550a-afc2-a59c760826ab
+		summarizeBy: none
+		sourceColumn: pib_ppc
+
+	column populacao
+		dataType: double
+		isHidden
+		lineageTag: 3807dd39-630b-5a78-a5e3-398809c6380c
+		summarizeBy: none
+		sourceColumn: populacao
+
+	/// Ano incompleto (Brasil 2026)
+	column parcial
+		dataType: boolean
+		isHidden
+		lineageTag: 6124d825-9dca-58cf-b617-b8e9426768bd
+		summarizeBy: none
+		sourceColumn: parcial
+
+	column 'Fonte da frota'
+		dataType: string
+		lineageTag: f58d970e-4d63-5b8b-ab40-7e33737552c8
+		summarizeBy: none
+		sourceColumn: Fonte da frota
+
+	partition 'Países por ano' = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "gold_pais_ano.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"iso3", "ano", "motos_por_mil", "status_motos", "carros_por_mil", "pib_ppc", "populacao", "parcial", "fonte_frota"}),
+				    Linhas = Table.SelectRows(Colunas, each not ([iso3] = "BRA" and [fonte_frota] = "ITF" and [ano] >= 2013)),
+				    Nomes = Table.RenameColumns(Linhas, {{"ano", "Ano"}, {"fonte_frota", "Fonte da frota"}}),
+				    Tipos = Table.TransformColumnTypes(Nomes, {{"iso3", type text}, {"Ano", Int64.Type}, {"motos_por_mil", type number}, {"status_motos", type text}, {"carros_por_mil", type number}, {"pib_ppc", type number}, {"populacao", type number}, {"parcial", type logical}, {"Fonte da frota", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

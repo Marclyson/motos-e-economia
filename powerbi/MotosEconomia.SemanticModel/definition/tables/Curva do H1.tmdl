@@ -1,0 +1,30 @@
+/// Reta do H1 em escala log, 50 pontos (gold/curva_ajustada)
+table 'Curva do H1'
+	isHidden
+	lineageTag: 20df9d47-b50e-583d-872a-fe44ef370a7f
+
+	column pib_ppc
+		dataType: double
+		isHidden
+		lineageTag: fd0f5555-f3ef-5177-8464-07ce8a7a70a0
+		summarizeBy: none
+		sourceColumn: pib_ppc
+
+	column motos_prevista
+		dataType: double
+		isHidden
+		lineageTag: 7a998b81-d1d0-522e-ae84-936652d48647
+		summarizeBy: none
+		sourceColumn: motos_prevista
+
+	partition 'Curva do H1' = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "curva_ajustada.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"pib_ppc", "motos_prevista"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"pib_ppc", type number}, {"motos_prevista", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,24 @@
+relationship 1363808d-22c6-56ef-b577-44502f973fdb
+	fromColumn: 'Países por ano'.iso3
+	toColumn: 'Países'.iso3
+
+relationship f4fda674-9fcc-5511-bd06-78a30c5db3c0
+	fromColumn: 'Amostra do H1'.iso3
+	toColumn: 'Países'.iso3
+
+relationship f845dc5e-308e-58da-bb23-390e19e1a282
+	fromColumn: 'Municípios por ano'.codigo_ibge
+	toColumn: 'Municípios'.codigo_ibge
+
+relationship 41000b76-a577-5be4-8668-c9de87c62738
+	fromColumn: 'Frota mensal'.codigo_ibge
+	toColumn: 'Municípios'.codigo_ibge
+
+relationship c7ae8690-4e7a-524a-9140-d0bca28c44d6
+	fromColumn: 'Frota mensal'.data
+	toColumn: Meses.'Mês'
+
+relationship c20a0a02-ff82-5cdf-8eea-aaa6f68ca185
+	fromColumn: Testes.teste
+	toColumn: 'Rótulos dos testes'.teste_gold
+

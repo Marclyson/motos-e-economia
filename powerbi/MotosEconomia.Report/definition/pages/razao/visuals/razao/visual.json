@@ -1,0 +1,339 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "razao",
+  "position": {
+    "x": 96,
+    "y": 192,
+    "z": 3000,
+    "height": 457,
+    "width": 740,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lugares"
+                    }
+                  },
+                  "Property": "Lugar"
+                }
+              },
+              "queryRef": "Lugares.Lugar",
+              "nativeQueryRef": "Lugar"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lugares"
+                    }
+                  },
+                  "Property": "chave"
+                }
+              },
+              "queryRef": "Lugares.chave",
+              "nativeQueryRef": "chave"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lugares"
+                    }
+                  },
+                  "Property": "tipo"
+                }
+              },
+              "queryRef": "Lugares.tipo",
+              "nativeQueryRef": "tipo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lugares"
+                    }
+                  },
+                  "Property": "destaque"
+                }
+              },
+              "queryRef": "Lugares.destaque",
+              "nativeQueryRef": "destaque"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Razão moto/carro"
+                }
+              },
+              "queryRef": "_Medidas.Razão moto/carro",
+              "nativeQueryRef": "Razão moto/carro"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "PIB PPC (lugar)"
+                }
+              },
+              "queryRef": "_Medidas.PIB PPC (lugar)",
+              "nativeQueryRef": "PIB PPC (lugar)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Motos por mil (lugar)"
+                }
+              },
+              "queryRef": "_Medidas.Motos por mil (lugar)",
+              "nativeQueryRef": "Motos por mil (lugar)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Carros por mil (lugar)"
+                }
+              },
+              "queryRef": "_Medidas.Carros por mil (lugar)",
+              "nativeQueryRef": "Carros por mil (lugar)"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"transform\": [\n    {\n      \"filter\": \"isValid(datum[''PIB PPC (lugar)'']) && isValid(datum[''Razão moto/carro'']) && datum[''PIB PPC (lugar)''] > 0 && datum[''Razão moto/carro''] > 0\"\n    },\n    {\n      \"calculate\": \"datum[''chave''] == ''BRA'' ? ''Brasil'' : datum[''destaque'']\",\n      \"as\": \"papel\"\n    },\n    {\n      \"calculate\": \"datum[''tipo''] == ''UF'' ? datum[''chave''] : datum[''Lugar'']\",\n      \"as\": \"rotulo\"\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#E1DFDD\",\n        \"strokeDash\": [\n          4,\n          3\n        ]\n      },\n      \"encoding\": {\n        \"y\": {\n          \"datum\": 1,\n          \"type\": \"quantitative\"\n        }\n      }\n    },\n    {\n      \"data\": {\n        \"values\": [\n          {}\n        ]\n      },\n      \"mark\": {\n        \"type\": \"text\",\n        \"fontSize\": 9,\n        \"color\": \"#605E5C\",\n        \"align\": \"right\",\n        \"baseline\": \"bottom\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"value\": {\n            \"expr\": \"width - 4\"\n          }\n        },\n        \"y\": {\n          \"datum\": 1,\n          \"type\": \"quantitative\"\n        },\n        \"text\": {\n          \"value\": \"mais motos que carros acima desta linha\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"point\",\n        \"filled\": true,\n        \"size\": 42,\n        \"stroke\": \"#FFFFFF\",\n        \"strokeWidth\": 1,\n        \"cursor\": \"pointer\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"PIB per capita PPC (US$ internacional de 2021, escala log)\",\n          \"axis\": {\n            \"values\": [\n              2000,\n              5000,\n              10000,\n              20000,\n              50000,\n              100000\n            ],\n            \"format\": \"~s\",\n            \"labelFlush\": false\n          },\n          \"field\": \"PIB PPC (lugar)\"\n        },\n        \"y\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"domain\": [\n              0.002,\n              10\n            ],\n            \"clamp\": true,\n            \"nice\": false\n          },\n          \"title\": \"Motos por carro (log)\",\n          \"field\": \"Razão moto/carro\"\n        },\n        \"color\": {\n          \"field\": \"papel\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              \"Brasil\",\n              \"UF\",\n              \"Destacado\",\n              \"Outros países\"\n            ],\n            \"range\": [\n              \"#F2C811\",\n              \"#967100\",\n              \"#191919\",\n              \"#C8C6C4\"\n            ]\n          },\n          \"legend\": {\n            \"orient\": \"bottom\",\n            \"direction\": \"horizontal\",\n            \"title\": null\n          }\n        },\n        \"shape\": {\n          \"field\": \"tipo\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              \"País\",\n              \"UF\"\n            ],\n            \"range\": [\n              \"circle\",\n              \"square\"\n            ]\n          },\n          \"legend\": null\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.2\n            },\n            {\n              \"test\": \"datum[''Razão moto/carro__highlightStatus''] == ''off''\",\n              \"value\": 0.2\n            }\n          ],\n          \"value\": 1.0\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"Lugar\"\n          },\n          {\n            \"field\": \"Razão moto/carro\",\n            \"type\": \"quantitative\",\n            \"title\": \"Razão moto/carro\",\n            \"format\": \",.2f\"\n          },\n          {\n            \"field\": \"Motos por mil (lugar)\",\n            \"type\": \"quantitative\",\n            \"title\": \"Motos por mil hab.\",\n            \"format\": \",.1f\"\n          },\n          {\n            \"field\": \"Carros por mil (lugar)\",\n            \"type\": \"quantitative\",\n            \"title\": \"Carros por mil hab.\",\n            \"format\": \",.1f\"\n          },\n          {\n            \"field\": \"PIB PPC (lugar)\",\n            \"type\": \"quantitative\",\n            \"title\": \"PIB per capita PPC (US$)\",\n            \"format\": \",.0f\"\n          }\n        ]\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum.papel != ''Outros países''\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"fontSize\": 9,\n        \"align\": \"left\",\n        \"dx\": 7,\n        \"dy\": -1,\n        \"color\": \"#191919\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"PIB per capita PPC (US$ internacional de 2021, escala log)\",\n          \"axis\": {\n            \"values\": [\n              2000,\n              5000,\n              10000,\n              20000,\n              50000,\n              100000\n            ],\n            \"format\": \"~s\",\n            \"labelFlush\": false\n          },\n          \"field\": \"PIB PPC (lugar)\"\n        },\n        \"y\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"domain\": [\n              0.002,\n              10\n            ],\n            \"clamp\": true,\n            \"nice\": false\n          },\n          \"title\": \"Motos por carro (log)\",\n          \"field\": \"Razão moto/carro\"\n        },\n        \"text\": {\n          \"field\": \"rotulo\"\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.2\n            },\n            {\n              \"test\": \"datum[''Razão moto/carro__highlightStatus''] == ''off''\",\n              \"value\": 0.2\n            }\n          ],\n          \"value\": 1.0\n        }\n      }\n    }\n  ],\n  \"width\": 716,\n  \"height\": 403\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"locale\": {\n    \"number\": {\n      \"decimal\": \",\",\n      \"thousands\": \".\",\n      \"grouping\": [\n        3\n      ],\n      \"currency\": [\n        \"R$ \",\n        \"\"\n      ]\n    },\n    \"time\": {\n      \"dateTime\": \"%A, %e de %B de %Y. %X\",\n      \"date\": \"%d/%m/%Y\",\n      \"time\": \"%H:%M:%S\",\n      \"periods\": [\n        \"AM\",\n        \"PM\"\n      ],\n      \"days\": [\n        \"domingo\",\n        \"segunda\",\n        \"terça\",\n        \"quarta\",\n        \"quinta\",\n        \"sexta\",\n        \"sábado\"\n      ],\n      \"shortDays\": [\n        \"dom\",\n        \"seg\",\n        \"ter\",\n        \"qua\",\n        \"qui\",\n        \"sex\",\n        \"sáb\"\n      ],\n      \"months\": [\n        \"janeiro\",\n        \"fevereiro\",\n        \"março\",\n        \"abril\",\n        \"maio\",\n        \"junho\",\n        \"julho\",\n        \"agosto\",\n        \"setembro\",\n        \"outubro\",\n        \"novembro\",\n        \"dezembro\"\n      ],\n      \"shortMonths\": [\n        \"jan\",\n        \"fev\",\n        \"mar\",\n        \"abr\",\n        \"mai\",\n        \"jun\",\n        \"jul\",\n        \"ago\",\n        \"set\",\n        \"out\",\n        \"nov\",\n        \"dez\"\n      ]\n    }\n  },\n  \"autosize\": {\n    \"type\": \"fit\",\n    \"contains\": \"padding\"\n  },\n  \"background\": \"transparent\",\n  \"font\": \"Segoe UI, Open Sans, sans-serif\",\n  \"view\": {\n    \"stroke\": null\n  },\n  \"axis\": {\n    \"labelColor\": \"#605E5C\",\n    \"titleColor\": \"#605E5C\",\n    \"labelFontSize\": 10,\n    \"titleFontSize\": 10,\n    \"titleFontWeight\": \"normal\",\n    \"gridColor\": \"#EDEBE9\",\n    \"domain\": false,\n    \"tickColor\": \"#E1DFDD\"\n  },\n  \"legend\": {\n    \"labelColor\": \"#605E5C\",\n    \"titleColor\": \"#605E5C\",\n    \"labelFontSize\": 10,\n    \"symbolType\": \"circle\",\n    \"labelLimit\": 320\n  },\n  \"bar\": {\n    \"cornerRadiusEnd\": 0\n  },\n  \"line\": {\n    \"strokeWidth\": 2\n  }\n}'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "250D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "locale": {
+              "expr": {
+                "Literal": {
+                  "Value": "'pt-BR'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Motos por carro e renda: países e UFs no mesmo eixo'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#191919'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Motos por carro e renda: países e UFs no mesmo eixo'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

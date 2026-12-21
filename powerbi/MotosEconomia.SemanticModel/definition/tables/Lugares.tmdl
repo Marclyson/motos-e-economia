@@ -1,0 +1,48 @@
+/// Países e UFs no mesmo eixo, para a página Moto ou carro (tabela solta)
+table Lugares
+	lineageTag: 19c6e63a-f799-5086-ba24-b27ebb6e4feb
+
+	/// iso3 do país ou sigla da UF
+	column chave
+		dataType: string
+		isHidden
+		lineageTag: 3c4a0103-beff-518c-a801-5f42e685cf62
+		summarizeBy: none
+		sourceColumn: chave
+
+	column Lugar
+		dataType: string
+		lineageTag: 152c9deb-9dc7-5a57-9908-66199d6f64a7
+		summarizeBy: none
+		sourceColumn: Lugar
+
+	/// País ou UF
+	column tipo
+		dataType: string
+		isHidden
+		lineageTag: 228fcb98-cf2a-5c34-bc1d-22d5d832f3bb
+		summarizeBy: none
+		sourceColumn: tipo
+
+	column destaque
+		dataType: string
+		isHidden
+		lineageTag: 27b50062-2af5-5342-b976-5c9a53368b07
+		summarizeBy: none
+		sourceColumn: destaque
+
+	partition Lugares = m
+		mode: import
+		source =
+				let
+				    Paises = Parquet.Document(File.Contents(PastaGold & "dim_pais.parquet")),
+				    P = Table.FromRecords(List.Transform(Table.ToRecords(Paises), each [chave = [iso3], Lugar = [nome],
+				        tipo = "País", destaque = if [destacado] then "Destacado" else "Outros países"])),
+				    U = Table.FromRecords(List.Transform(Table.ToRecords(UFs), each [chave = [sigla],
+				        Lugar = [sigla] & " · " & [nome_uf], tipo = "UF", destaque = "UF"])),
+				    Juntos = Table.Combine({P, U}),
+				    Tipos = Table.TransformColumnTypes(Juntos, {{"chave", type text}, {"Lugar", type text}, {"tipo", type text}, {"destaque", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

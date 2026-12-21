@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "MotosEconomia"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "bd156437-4c63-5781-8faa-b82a1c1dc244"
+  }
+}

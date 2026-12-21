@@ -1,0 +1,89 @@
+/// Frota de dezembro, população e PIB per capita por município, 2013 a 2026 (gold/gold_municipio_ano)
+table 'Municípios por ano'
+	lineageTag: 3da00571-97cb-56de-bb06-2428b2205e66
+
+	column codigo_ibge
+		dataType: int64
+		isHidden
+		lineageTag: 22b66d03-dbaa-5efa-93c1-30c6662fc6ed
+		summarizeBy: none
+		sourceColumn: codigo_ibge
+
+	/// Frota de dezembro; 2026 até o último mês
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 942e81bd-fc13-509e-9b87-8b41f69dbfb0
+		summarizeBy: none
+		sourceColumn: Ano
+
+	column parcial
+		dataType: boolean
+		isHidden
+		lineageTag: 8c1ba397-e1b5-5bd2-82eb-62524b9d767f
+		summarizeBy: none
+		sourceColumn: parcial
+
+	column motos
+		dataType: int64
+		isHidden
+		lineageTag: 90ff823e-1e8f-55b5-b5a9-9c7113c2914a
+		summarizeBy: none
+		sourceColumn: motos
+
+	column ciclomotor
+		dataType: int64
+		isHidden
+		lineageTag: 8093d0d6-daed-51ce-992d-f45cde707139
+		summarizeBy: none
+		sourceColumn: ciclomotor
+
+	column automoveis
+		dataType: int64
+		isHidden
+		lineageTag: 9aa86767-92a4-5adc-ae9c-020f8adaf6d6
+		summarizeBy: none
+		sourceColumn: automoveis
+
+	/// Automóvel + camioneta + caminhonete
+	column carros
+		dataType: int64
+		isHidden
+		lineageTag: 30f70de3-0c99-5669-afec-8b92d8897979
+		summarizeBy: none
+		sourceColumn: carros
+
+	column total
+		dataType: int64
+		isHidden
+		lineageTag: ccb3cc4b-7dc4-5243-8261-096fee5d63bd
+		summarizeBy: none
+		sourceColumn: total
+
+	column populacao
+		dataType: int64
+		isHidden
+		lineageTag: e712c022-ab93-5acf-ba0b-9c17732247a6
+		summarizeBy: none
+		sourceColumn: populacao
+
+	/// PIB municipal corrente ÷ população, em R$
+	column pib_per_capita
+		dataType: double
+		isHidden
+		lineageTag: 36f4121c-74ae-5692-b852-e41edafd9ea9
+		summarizeBy: none
+		sourceColumn: pib_per_capita
+
+	partition 'Municípios por ano' = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "gold_municipio_ano.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"codigo_ibge", "ano", "parcial", "motos", "ciclomotor", "automoveis", "carros", "total", "populacao", "pib_per_capita"}),
+				    Nomes = Table.RenameColumns(Colunas, {{"ano", "Ano"}}),
+				    Tipos = Table.TransformColumnTypes(Nomes, {{"codigo_ibge", Int64.Type}, {"Ano", Int64.Type}, {"parcial", type logical}, {"motos", Int64.Type}, {"ciclomotor", Int64.Type}, {"automoveis", Int64.Type}, {"carros", Int64.Type}, {"total", Int64.Type}, {"populacao", Int64.Type}, {"pib_per_capita", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,26 @@
+/// Os meses publicados pela Senatran
+table Meses
+	lineageTag: 830946b2-008a-5f71-8bc4-9dc1324a3ed0
+
+	column 'Mês'
+		dataType: dateTime
+		isKey
+		formatString: mmm/yyyy
+		lineageTag: c3834bd1-08ba-5c6f-bf5f-26d028bf1afa
+		summarizeBy: none
+		sourceColumn: Mês
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Meses = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "gold_frota_municipio_mes.parquet")),
+				    Datas = Table.Distinct(Table.SelectColumns(Fonte, {"data"})),
+				    Nomes = Table.RenameColumns(Datas, {{"data", "Mês"}}),
+				    Tipos = Table.TransformColumnTypes(Nomes, {{"Mês", type date}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,40 @@
+/// Fontes de dados e licenças (gold/dim_fonte)
+table Fontes
+	lineageTag: 8862646a-fd01-5850-8897-2a13de3bab57
+
+	column Fonte
+		dataType: string
+		lineageTag: b6bb8520-f277-51c7-815e-6080fc73c878
+		summarizeBy: none
+		sourceColumn: Fonte
+
+	column Conjunto
+		dataType: string
+		lineageTag: bca283a1-e1c3-5ddb-89f2-533966c2e9d0
+		summarizeBy: none
+		sourceColumn: Conjunto
+
+	column URL
+		dataType: string
+		lineageTag: c0286b74-b2f1-5245-8fef-d40c15d8d432
+		summarizeBy: none
+		sourceColumn: URL
+
+	column 'Licença'
+		dataType: string
+		lineageTag: 41b3f96c-7eb6-50a7-97d1-ad6dc1816dc9
+		summarizeBy: none
+		sourceColumn: Licença
+
+	partition Fontes = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "dim_fonte.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"fonte", "conjunto", "url", "licenca"}),
+				    Nomes = Table.RenameColumns(Colunas, {{"fonte", "Fonte"}, {"conjunto", "Conjunto"}, {"url", "URL"}, {"licenca", "Licença"}}),
+				    Tipos = Table.TransformColumnTypes(Nomes, {{"Fonte", type text}, {"Conjunto", type text}, {"URL", type text}, {"Licença", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

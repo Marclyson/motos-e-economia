@@ -1,0 +1,59 @@
+/// Os 56 países do ITF/OCDE com o Brasil (gold/dim_pais)
+table 'Países'
+	lineageTag: 913dfb56-d5e1-52ab-b072-ed9627a7bfd0
+
+	column iso3
+		dataType: string
+		isKey
+		isHidden
+		lineageTag: 11cf39ae-1f57-51ca-a465-7d55dd882f5c
+		summarizeBy: none
+		sourceColumn: iso3
+
+	column 'País'
+		dataType: string
+		lineageTag: 4582037a-8e9b-5d77-a8cd-aae3940a98c7
+		summarizeBy: none
+		sourceColumn: País
+
+	column destacado
+		dataType: boolean
+		isHidden
+		lineageTag: 96571755-a878-5b86-a154-4686a394a6c9
+		summarizeBy: none
+		sourceColumn: destacado
+
+	column grupo
+		dataType: string
+		isHidden
+		lineageTag: 064cbeed-e8eb-5fec-acde-7fd0c4e847fb
+		summarizeBy: none
+		sourceColumn: grupo
+
+	/// Os 15 países destacados na Porta 1 e os demais do ITF/OCDE
+	column Destaque
+		dataType: string
+		lineageTag: 3b78df4e-3cb5-53ca-90da-fb0488239038
+		summarizeBy: none
+		sourceColumn: Destaque
+
+	column 'Grupo de renda'
+		dataType: string
+		lineageTag: f91444cf-4fe6-5225-b81f-f76152ef752c
+		summarizeBy: none
+		sourceColumn: Grupo de renda
+
+	partition 'Países' = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "dim_pais.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"iso3", "nome", "destacado", "grupo"}),
+				    Nova1 = Table.AddColumn(Colunas, "Destaque", each if [destacado] then "Destacado" else "Outros países"),
+				    Nova2 = Table.AddColumn(Nova1, "Grupo de renda", each if [grupo] = "emergente" then "Emergente" else if [grupo] = "desenvolvido" then "Desenvolvido" else "Outro"),
+				    Nomes = Table.RenameColumns(Nova2, {{"nome", "País"}}),
+				    Tipos = Table.TransformColumnTypes(Nomes, {{"iso3", type text}, {"País", type text}, {"destacado", type logical}, {"grupo", type text}, {"Destaque", type text}, {"Grupo de renda", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

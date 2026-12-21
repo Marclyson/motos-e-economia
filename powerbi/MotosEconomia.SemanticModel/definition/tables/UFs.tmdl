@@ -1,0 +1,66 @@
+/// As 27 unidades da federação com nome e região
+table UFs
+	isHidden
+	lineageTag: 851c461d-00af-5e2a-95ea-54d0a8d4b3b8
+
+	column sigla
+		dataType: string
+		isKey
+		isHidden
+		lineageTag: f09e48d8-e100-568a-bca4-b28343257323
+		summarizeBy: none
+		sourceColumn: sigla
+
+	column nome_uf
+		dataType: string
+		isHidden
+		lineageTag: f41532c2-f974-5704-ac93-c5c6c96900fb
+		summarizeBy: none
+		sourceColumn: nome_uf
+
+	column regiao_uf
+		dataType: string
+		isHidden
+		lineageTag: 04409c52-71ec-5215-91a9-fa73d62d617e
+		summarizeBy: none
+		sourceColumn: regiao_uf
+
+	partition UFs = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [#"sigla" = text, #"nome_uf" = text, #"regiao_uf" = text],
+				        {
+				            {"AC", "Acre", "Norte"},
+				            {"AL", "Alagoas", "Nordeste"},
+				            {"AM", "Amazonas", "Norte"},
+				            {"AP", "Amapá", "Norte"},
+				            {"BA", "Bahia", "Nordeste"},
+				            {"CE", "Ceará", "Nordeste"},
+				            {"DF", "Distrito Federal", "Centro-Oeste"},
+				            {"ES", "Espírito Santo", "Sudeste"},
+				            {"GO", "Goiás", "Centro-Oeste"},
+				            {"MA", "Maranhão", "Nordeste"},
+				            {"MG", "Minas Gerais", "Sudeste"},
+				            {"MS", "Mato Grosso do Sul", "Centro-Oeste"},
+				            {"MT", "Mato Grosso", "Centro-Oeste"},
+				            {"PA", "Pará", "Norte"},
+				            {"PB", "Paraíba", "Nordeste"},
+				            {"PE", "Pernambuco", "Nordeste"},
+				            {"PI", "Piauí", "Nordeste"},
+				            {"PR", "Paraná", "Sul"},
+				            {"RJ", "Rio de Janeiro", "Sudeste"},
+				            {"RN", "Rio Grande do Norte", "Nordeste"},
+				            {"RO", "Rondônia", "Norte"},
+				            {"RR", "Roraima", "Norte"},
+				            {"RS", "Rio Grande do Sul", "Sul"},
+				            {"SC", "Santa Catarina", "Sul"},
+				            {"SE", "Sergipe", "Nordeste"},
+				            {"SP", "São Paulo", "Sudeste"},
+				            {"TO", "Tocantins", "Norte"}
+				        })
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 1032,
+    "z": 16000,
+    "width": 308.0,
+    "height": 380,
+    "tabOrder": 16000
+  },
+  "objects": {
+    "vega": [
+      {
+        "properties": {
+          "jsonSpec": {
+            "expr": {
+              "Literal": {
+                "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"projection\": {\n    \"type\": \"mercator\",\n    \"center\": [\n      -54.4,\n      -15.1\n    ],\n    \"scale\": {\n      \"expr\": \"min(width / 0.72, height / 0.76)\"\n    },\n    \"translate\": {\n      \"expr\": \"[width / 2, height / 2]\"\n    }\n  },\n  \"transform\": [\n    {\n      \"filter\": \"isValid(datum[''latitude'']) && isValid(datum[''Participação das motos''])\"\n    }\n  ],\n  \"mark\": {\n    \"type\": \"circle\",\n    \"size\": 9\n  },\n  \"encoding\": {\n    \"longitude\": {\n      \"field\": \"longitude\",\n      \"type\": \"quantitative\"\n    },\n    \"latitude\": {\n      \"field\": \"latitude\",\n      \"type\": \"quantitative\"\n    },\n    \"color\": {\n      \"field\": \"Participação das motos\",\n      \"type\": \"quantitative\",\n      \"scale\": {\n        \"type\": \"threshold\",\n        \"domain\": [\n          0.2,\n          0.35,\n          0.5,\n          0.65\n        ],\n        \"range\": [\n          \"#EDEBE9\",\n          \"#D2D0CE\",\n          \"#C8A400\",\n          \"#967100\",\n          \"#191919\"\n        ]\n      },\n      \"legend\": {\n        \"orient\": \"bottom\",\n        \"title\": \"Participação das motos na frota\",\n        \"format\": \".0%\"\n      }\n    },\n    \"opacity\": {\n      \"condition\": [\n        {\n          \"test\": \"datum.__selected__ == ''off''\",\n          \"value\": 0.2\n        },\n        {\n          \"test\": \"datum[''Participação das motos__highlightStatus''] == ''off''\",\n          \"value\": 0.2\n        }\n      ],\n      \"value\": 1.0\n    },\n    \"tooltip\": [\n      {\n        \"field\": \"Município (UF)\"\n      },\n      {\n        \"field\": \"Participação das motos\",\n        \"type\": \"quantitative\",\n        \"title\": \"Participação das motos\",\n        \"format\": \".1%\"\n      },\n      {\n        \"field\": \"PIB per capita municipal\",\n        \"type\": \"quantitative\",\n        \"title\": \"PIB per capita municipal\",\n        \"format\": \",.0f\"\n      },\n      {\n        \"field\": \"Motos por mil hab. (municípios)\",\n        \"type\": \"quantitative\",\n        \"title\": \"Motos por mil hab.\",\n        \"format\": \",.1f\"\n      },\n      {\n        \"field\": \"População (municípios)\",\n        \"type\": \"quantitative\",\n        \"title\": \"População\",\n        \"format\": \",.0f\"\n      }\n    ]\n  },\n  \"width\": 284,\n  \"height\": 326\n}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualContainerObjects": {
+    "title": [
+      {
+        "properties": {
+          "text": {
+            "expr": {
+              "Literal": {
+                "Value": "'Participação das motos na frota'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

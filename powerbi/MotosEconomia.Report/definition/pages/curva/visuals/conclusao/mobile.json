@@ -1,0 +1,26 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 604,
+    "z": 14000,
+    "width": 308.0,
+    "height": 330,
+    "tabOrder": 14000
+  },
+  "objects": {
+    "stylesheet": [
+      {
+        "properties": {
+          "stylesheet": {
+            "expr": {
+              "Literal": {
+                "Value": "'*{font-family:''Segoe UI'',''Open Sans'',sans-serif;box-sizing:border-box}\nhtml,body{margin:0;overflow:hidden;background:#FFFFFF}\n.cc{border-top:3px solid #F2C811;padding:10px 14px 8px}\n.k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#967100;font-weight:700;margin-bottom:6px}\n.r{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#8A8886;font-weight:700;margin:8px 0 2px}\n.r:first-of-type{margin-top:0}\np{font-size:12px;line-height:1.45;color:#323130;margin:0 0 4px}\nb{color:#191919;font-weight:700}\n\nhtml,body{overflow:hidden!important;margin:0}::-webkit-scrollbar{display:none}*{scrollbar-width:none}.os-scrollbar{display:none!important}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

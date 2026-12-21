@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 942,
+    "z": 16000,
+    "width": 308.0,
+    "height": 340,
+    "tabOrder": 16000
+  },
+  "objects": {
+    "vega": [
+      {
+        "properties": {
+          "jsonSpec": {
+            "expr": {
+              "Literal": {
+                "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"transform\": [\n    {\n      \"filter\": \"isValid(datum[''Motos por mil (ano)''])\"\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"line\",\n        \"strokeWidth\": 2,\n        \"point\": {\n          \"size\": 14\n        }\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"Ano\",\n          \"type\": \"quantitative\",\n          \"title\": null,\n          \"axis\": {\n            \"format\": \"d\",\n            \"values\": [\n              1994,\n              2000,\n              2005,\n              2010,\n              2015,\n              2020,\n              2025\n            ],\n            \"grid\": false\n          },\n          \"scale\": {\n            \"domain\": [\n              1994,\n              2044\n            ]\n          }\n        },\n        \"y\": {\n          \"field\": \"Motos por mil (ano)\",\n          \"type\": \"quantitative\",\n          \"title\": \"Motos por mil habitantes\"\n        },\n        \"color\": {\n          \"field\": \"País\",\n          \"type\": \"nominal\",\n          \"legend\": null,\n          \"scale\": {\n            \"range\": [\n              \"#191919\",\n              \"#605E5C\",\n              \"#A19F9D\",\n              \"#3C3C41\",\n              \"#8A8886\",\n              \"#7A7574\",\n              \"#C8C6C4\",\n              \"#323130\"\n            ]\n          },\n          \"condition\": {\n            \"test\": \"datum[''País''] == ''Brasil''\",\n            \"value\": \"#F2C811\"\n          }\n        },\n        \"detail\": {\n          \"field\": \"País\"\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.2\n            },\n            {\n              \"test\": \"datum[''Motos por mil (ano)__highlightStatus''] == ''off''\",\n              \"value\": 0.2\n            }\n          ],\n          \"value\": 1.0\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"País\"\n          },\n          {\n            \"field\": \"Ano\",\n            \"type\": \"quantitative\",\n            \"format\": \"d\"\n          },\n          {\n            \"field\": \"Motos por mil (ano)\",\n            \"type\": \"quantitative\",\n            \"title\": \"Motos por mil hab.\",\n            \"format\": \",.1f\"\n          },\n          {\n            \"field\": \"Carros por mil (ano)\",\n            \"type\": \"quantitative\",\n            \"title\": \"Carros por mil hab.\",\n            \"format\": \",.1f\"\n          },\n          {\n            \"field\": \"PIB PPC (ano)\",\n            \"type\": \"quantitative\",\n            \"title\": \"PIB per capita PPC (US$)\",\n            \"format\": \",.0f\"\n          }\n        ]\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"joinaggregate\": [\n            {\n              \"op\": \"distinct\",\n              \"field\": \"País\",\n              \"as\": \"n_paises\"\n            }\n          ]\n        },\n        {\n          \"filter\": \"datum.n_paises <= 8\"\n        },\n        {\n          \"joinaggregate\": [\n            {\n              \"op\": \"max\",\n              \"field\": \"Ano\",\n              \"as\": \"ultimo\"\n            }\n          ],\n          \"groupby\": [\n            \"País\"\n          ]\n        },\n        {\n          \"filter\": \"datum[''Ano''] == datum.ultimo\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"dx\": 5,\n        \"fontSize\": 10,\n        \"fontWeight\": \"bold\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"Ano\",\n          \"type\": \"quantitative\",\n          \"title\": null,\n          \"axis\": {\n            \"format\": \"d\",\n            \"values\": [\n              1994,\n              2000,\n              2005,\n              2010,\n              2015,\n              2020,\n              2025\n            ],\n            \"grid\": false\n          },\n          \"scale\": {\n            \"domain\": [\n              1994,\n              2044\n            ]\n          }\n        },\n        \"y\": {\n          \"field\": \"Motos por mil (ano)\",\n          \"type\": \"quantitative\",\n          \"title\": \"Motos por mil habitantes\"\n        },\n        \"text\": {\n          \"field\": \"País\"\n        },\n        \"color\": {\n          \"field\": \"País\",\n          \"type\": \"nominal\",\n          \"legend\": null,\n          \"scale\": {\n            \"range\": [\n              \"#191919\",\n              \"#605E5C\",\n              \"#A19F9D\",\n              \"#3C3C41\",\n              \"#8A8886\",\n              \"#7A7574\",\n              \"#C8C6C4\",\n              \"#323130\"\n            ]\n          },\n          \"condition\": {\n            \"test\": \"datum[''País''] == ''Brasil''\",\n            \"value\": \"#F2C811\"\n          }\n        }\n      }\n    }\n  ],\n  \"width\": 284,\n  \"height\": 286\n}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualContainerObjects": {
+    "title": [
+      {
+        "properties": {
+          "text": {
+            "expr": {
+              "Literal": {
+                "Value": "'Motos por mil hab., 1994 a 2025'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

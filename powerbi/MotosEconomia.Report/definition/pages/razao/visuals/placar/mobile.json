@@ -1,0 +1,26 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 328,
+    "z": 12000,
+    "width": 308.0,
+    "height": 176,
+    "tabOrder": 12000
+  },
+  "objects": {
+    "stylesheet": [
+      {
+        "properties": {
+          "stylesheet": {
+            "expr": {
+              "Literal": {
+                "Value": "'*{font-family:''Segoe UI'',''Open Sans'',sans-serif;box-sizing:border-box}html,body{margin:0;overflow:hidden}.vazio{font-size:12px;color:#8A8886}.pl{display:flex;align-items:stretch;height:82px;gap:8px}\n.k{flex:1;min-width:0;background:#252423;border-top:3px solid #3C3C41;padding:5px 8px;overflow:hidden}\n.k.dest{border-top-color:#F2C811}\n.r{font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:#C8C6C4;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.v{font-size:22px;font-weight:600;color:#FFFFFF;line-height:1.1;margin-top:1px;white-space:nowrap;font-variant-numeric:tabular-nums}\n.k.dest .v{color:#F2C811}\n.s{font-size:10px;color:#A19F9D;margin-top:2px;line-height:1.2}\n.pl{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:8px}.k{min-height:76px}\nhtml,body{overflow:hidden!important;margin:0}::-webkit-scrollbar{display:none}*{scrollbar-width:none}.os-scrollbar{display:none!important}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

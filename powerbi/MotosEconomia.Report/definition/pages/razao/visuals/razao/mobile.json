@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 972,
+    "z": 16000,
+    "width": 308.0,
+    "height": 380,
+    "tabOrder": 16000
+  },
+  "objects": {
+    "vega": [
+      {
+        "properties": {
+          "jsonSpec": {
+            "expr": {
+              "Literal": {
+                "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"transform\": [\n    {\n      \"filter\": \"isValid(datum[''PIB PPC (lugar)'']) && isValid(datum[''Razão moto/carro'']) && datum[''PIB PPC (lugar)''] > 0 && datum[''Razão moto/carro''] > 0\"\n    },\n    {\n      \"calculate\": \"datum[''chave''] == ''BRA'' ? ''Brasil'' : datum[''destaque'']\",\n      \"as\": \"papel\"\n    },\n    {\n      \"calculate\": \"datum[''tipo''] == ''UF'' ? datum[''chave''] : datum[''Lugar'']\",\n      \"as\": \"rotulo\"\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#E1DFDD\",\n        \"strokeDash\": [\n          4,\n          3\n        ]\n      },\n      \"encoding\": {\n        \"y\": {\n          \"datum\": 1,\n          \"type\": \"quantitative\"\n        }\n      }\n    },\n    {\n      \"data\": {\n        \"values\": [\n          {}\n        ]\n      },\n      \"mark\": {\n        \"type\": \"text\",\n        \"fontSize\": 9,\n        \"color\": \"#605E5C\",\n        \"align\": \"right\",\n        \"baseline\": \"bottom\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"value\": {\n            \"expr\": \"width - 4\"\n          }\n        },\n        \"y\": {\n          \"datum\": 1,\n          \"type\": \"quantitative\"\n        },\n        \"text\": {\n          \"value\": \"acima: mais motos\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"point\",\n        \"filled\": true,\n        \"size\": 42,\n        \"stroke\": \"#FFFFFF\",\n        \"strokeWidth\": 1,\n        \"cursor\": \"pointer\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"PIB per capita PPC (log)\",\n          \"axis\": {\n            \"values\": [\n              2000,\n              5000,\n              10000,\n              20000,\n              50000,\n              100000\n            ],\n            \"format\": \"~s\",\n            \"labelFlush\": false\n          },\n          \"field\": \"PIB PPC (lugar)\"\n        },\n        \"y\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"domain\": [\n              0.002,\n              10\n            ],\n            \"clamp\": true,\n            \"nice\": false\n          },\n          \"title\": \"Motos por carro (log)\",\n          \"field\": \"Razão moto/carro\"\n        },\n        \"color\": {\n          \"field\": \"papel\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              \"Brasil\",\n              \"UF\",\n              \"Destacado\",\n              \"Outros países\"\n            ],\n            \"range\": [\n              \"#F2C811\",\n              \"#967100\",\n              \"#191919\",\n              \"#C8C6C4\"\n            ]\n          },\n          \"legend\": {\n            \"orient\": \"bottom\",\n            \"direction\": \"horizontal\",\n            \"title\": null,\n            \"columns\": 2\n          }\n        },\n        \"shape\": {\n          \"field\": \"tipo\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              \"País\",\n              \"UF\"\n            ],\n            \"range\": [\n              \"circle\",\n              \"square\"\n            ]\n          },\n          \"legend\": null\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.2\n            },\n            {\n              \"test\": \"datum[''Razão moto/carro__highlightStatus''] == ''off''\",\n              \"value\": 0.2\n            }\n          ],\n          \"value\": 1.0\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"Lugar\"\n          },\n          {\n            \"field\": \"Razão moto/carro\",\n            \"type\": \"quantitative\",\n            \"title\": \"Razão moto/carro\",\n            \"format\": \",.2f\"\n          },\n          {\n            \"field\": \"Motos por mil (lugar)\",\n            \"type\": \"quantitative\",\n            \"title\": \"Motos por mil hab.\",\n            \"format\": \",.1f\"\n          },\n          {\n            \"field\": \"Carros por mil (lugar)\",\n            \"type\": \"quantitative\",\n            \"title\": \"Carros por mil hab.\",\n            \"format\": \",.1f\"\n          },\n          {\n            \"field\": \"PIB PPC (lugar)\",\n            \"type\": \"quantitative\",\n            \"title\": \"PIB per capita PPC (US$)\",\n            \"format\": \",.0f\"\n          }\n        ]\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum.papel != ''Outros países'' && datum.papel != ''UF''\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"fontSize\": 9,\n        \"align\": \"left\",\n        \"dx\": 7,\n        \"dy\": -1,\n        \"color\": \"#191919\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"PIB per capita PPC (log)\",\n          \"axis\": {\n            \"values\": [\n              2000,\n              5000,\n              10000,\n              20000,\n              50000,\n              100000\n            ],\n            \"format\": \"~s\",\n            \"labelFlush\": false\n          },\n          \"field\": \"PIB PPC (lugar)\"\n        },\n        \"y\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"domain\": [\n              0.002,\n              10\n            ],\n            \"clamp\": true,\n            \"nice\": false\n          },\n          \"title\": \"Motos por carro (log)\",\n          \"field\": \"Razão moto/carro\"\n        },\n        \"text\": {\n          \"field\": \"rotulo\"\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.2\n            },\n            {\n              \"test\": \"datum[''Razão moto/carro__highlightStatus''] == ''off''\",\n              \"value\": 0.2\n            }\n          ],\n          \"value\": 1.0\n        }\n      }\n    }\n  ],\n  \"width\": 284,\n  \"height\": 326\n}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualContainerObjects": {
+    "title": [
+      {
+        "properties": {
+          "text": {
+            "expr": {
+              "Literal": {
+                "Value": "'Motos por carro e renda'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

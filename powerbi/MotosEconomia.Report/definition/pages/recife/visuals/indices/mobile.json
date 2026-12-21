@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 1350,
+    "z": 19000,
+    "width": 308.0,
+    "height": 260,
+    "tabOrder": 19000
+  },
+  "objects": {
+    "vega": [
+      {
+        "properties": {
+          "jsonSpec": {
+            "expr": {
+              "Literal": {
+                "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"transform\": [\n    {\n      \"fold\": [\n        \"Índice de motos no município\",\n        \"Índice de motos na UF\",\n        \"Índice de motos no Brasil\",\n        \"Índice de automóveis no município\",\n        \"Índice de automóveis na UF\",\n        \"Índice de automóveis no Brasil\"\n      ],\n      \"as\": [\n        \"indice\",\n        \"valor\"\n      ]\n    },\n    {\n      \"calculate\": \"datum[''indice''] == ''Índice de motos no município'' || datum[''indice''] == ''Índice de motos na UF'' || datum[''indice''] == ''Índice de motos no Brasil'' ? ''Motos'' : ''Automóveis''\",\n      \"as\": \"veiculo\"\n    },\n    {\n      \"calculate\": \"datum[''indice''] == ''Índice de motos no município'' || datum[''indice''] == ''Índice de automóveis no município'' ? ''Município'' : datum[''indice''] == ''Índice de motos na UF'' || datum[''indice''] == ''Índice de automóveis na UF'' ? ''UF'' : ''Brasil''\",\n      \"as\": \"lugar\"\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#E1DFDD\",\n        \"strokeDash\": [\n          4,\n          3\n        ]\n      },\n      \"encoding\": {\n        \"y\": {\n          \"datum\": 100,\n          \"type\": \"quantitative\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"line\",\n        \"strokeWidth\": 2\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"Mês\",\n          \"type\": \"temporal\",\n          \"title\": null,\n          \"axis\": {\n            \"format\": \"%Y\"\n          }\n        },\n        \"y\": {\n          \"field\": \"valor\",\n          \"type\": \"quantitative\",\n          \"title\": \"Índice (jan/2013 = 100)\"\n        },\n        \"color\": {\n          \"field\": \"lugar\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              \"Município\",\n              \"UF\",\n              \"Brasil\"\n            ],\n            \"range\": [\n              \"#F2C811\",\n              \"#191919\",\n              \"#A19F9D\"\n            ]\n          },\n          \"legend\": {\n            \"orient\": \"bottom\",\n            \"title\": null\n          }\n        },\n        \"strokeDash\": {\n          \"field\": \"veiculo\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              \"Motos\",\n              \"Automóveis\"\n            ],\n            \"range\": [\n              [\n                1,\n                0\n              ],\n              [\n                5,\n                3\n              ]\n            ]\n          },\n          \"legend\": null\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.2\n            }\n          ],\n          \"value\": 1.0\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"Mês\",\n            \"type\": \"temporal\",\n            \"title\": \"Mês\",\n            \"format\": \"%b/%Y\"\n          },\n          {\n            \"field\": \"lugar\",\n            \"title\": \"Lugar\"\n          },\n          {\n            \"field\": \"veiculo\",\n            \"title\": \"Veículo\"\n          },\n          {\n            \"field\": \"valor\",\n            \"type\": \"quantitative\",\n            \"title\": \"Valor\",\n            \"format\": \",.1f\"\n          }\n        ]\n      }\n    }\n  ],\n  \"width\": 284,\n  \"height\": 206\n}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualContainerObjects": {
+    "title": [
+      {
+        "properties": {
+          "text": {
+            "expr": {
+              "Literal": {
+                "Value": "'Ritmo: município, UF e Brasil'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -21,6 +21,8 @@ EXCECOES_CSV = RAIZ / "referencias" / "municipios_excecoes.csv"
 SQL_SILVER = RAIZ / "sql" / "silver_frota_municipio_mes.sql"
 BANCO = RAIZ / "dados" / "mee.duckdb"
 API_IBGE = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios"
+CENTROIDES_CSV = RAIZ / "referencias" / "municipios_centroides.csv"
+API_CENTROIDES = "https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR/metadados?intrarregiao=municipio"
 
 
 def normalizar(nome):
@@ -44,6 +46,25 @@ def baixar_ibge():
     with open(IBGE_CSV, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["codigo_ibge", "nome", "uf"])
+        w.writerows(linhas)
+    return len(linhas)
+
+
+def centroides(metadados):
+    """Da lista de metadados das malhas do IBGE: [(codigo_ibge, latitude, longitude)] em ordem de código."""
+    return sorted((int(m["id"]), float(m["centroide"]["latitude"]), float(m["centroide"]["longitude"]))
+                  for m in metadados)
+
+
+def baixar_centroides():
+    """Grava referencias/municipios_centroides.csv (centroide de cada município, API de malhas do IBGE),
+    usado no mapa de pontos do painel."""
+    req = urllib.request.Request(API_CENTROIDES, headers={"User-Agent": "Mozilla/5.0 (estudo com dados abertos)"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        linhas = centroides(json.load(r))
+    with open(CENTROIDES_CSV, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["codigo_ibge", "latitude", "longitude"])
         w.writerows(linhas)
     return len(linhas)
 
@@ -105,6 +126,8 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if "--baixar-ibge" in argv or not IBGE_CSV.exists():
         print(f"IBGE: {baixar_ibge()} municípios em {IBGE_CSV.relative_to(RAIZ)}")
+    if "--baixar-centroides" in argv or not CENTROIDES_CSV.exists():
+        print(f"IBGE: {baixar_centroides()} centroides em {CENTROIDES_CSV.relative_to(RAIZ)}")
     with duckdb.connect(str(BANCO)) as con:
         m = montar_silver(con)
         por_origem = {}

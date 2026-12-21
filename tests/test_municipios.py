@@ -81,3 +81,25 @@ def test_mes_republicado_vale_a_versao_mais_nova():
     gravar_bronze(con, 2013, 1, "a", "u", "novo", [_registro("PE", "RECIFE", 2)])
     montar_silver(con, IBGE, EXCECOES)
     assert con.execute("SELECT total FROM frota_municipio_mes").fetchall() == [(2,)]
+
+
+def test_centroides_em_ordem_de_codigo_e_como_numero():
+    from mee.municipios import centroides
+
+    meta = [{"id": "2611606", "centroide": {"longitude": -34.9331, "latitude": -8.0393}},
+            {"id": "1100015", "centroide": {"longitude": -62.2747, "latitude": -12.4701}}]
+    assert centroides(meta) == [(1100015, -12.4701, -62.2747), (2611606, -8.0393, -34.9331)]
+
+
+def test_csv_de_centroides_cobre_os_municipios_do_ibge():
+    import csv
+
+    from mee.municipios import CENTROIDES_CSV, IBGE_CSV
+
+    with open(IBGE_CSV, encoding="utf-8") as f:
+        ibge = {r["codigo_ibge"] for r in csv.DictReader(f)}
+    with open(CENTROIDES_CSV, encoding="utf-8") as f:
+        cent = {r["codigo_ibge"]: (float(r["latitude"]), float(r["longitude"])) for r in csv.DictReader(f)}
+    assert set(cent) <= ibge
+    assert ibge - set(cent) == {"5101837"}  # Boa Esperança do Norte (MT), criado em 2025, ainda sem malha
+    assert all(-34 < la < 6 and -74 < lo < -28 for la, lo in cent.values())

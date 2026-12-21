@@ -1,0 +1,367 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "floresta_h1",
+  "position": {
+    "x": 812,
+    "y": 420,
+    "z": 3600,
+    "height": 199,
+    "width": 444,
+    "tabOrder": 21000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rótulos dos testes"
+                    }
+                  },
+                  "Property": "Teste"
+                }
+              },
+              "queryRef": "Rótulos dos testes.Teste",
+              "nativeQueryRef": "Teste"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rótulos dos testes"
+                    }
+                  },
+                  "Property": "ordem_teste"
+                }
+              },
+              "queryRef": "Rótulos dos testes.ordem_teste",
+              "nativeQueryRef": "ordem_teste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Estimativa do teste"
+                }
+              },
+              "queryRef": "_Medidas.Estimativa do teste",
+              "nativeQueryRef": "Estimativa do teste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "IC inferior do teste"
+                }
+              },
+              "queryRef": "_Medidas.IC inferior do teste",
+              "nativeQueryRef": "IC inferior do teste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "IC superior do teste"
+                }
+              },
+              "queryRef": "_Medidas.IC superior do teste",
+              "nativeQueryRef": "IC superior do teste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "p do teste"
+                }
+              },
+              "queryRef": "_Medidas.p do teste",
+              "nativeQueryRef": "p do teste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "n do teste"
+                }
+              },
+              "queryRef": "_Medidas.n do teste",
+              "nativeQueryRef": "n do teste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Estatística do teste"
+                }
+              },
+              "queryRef": "_Medidas.Estatística do teste",
+              "nativeQueryRef": "Estatística do teste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Grupo do teste"
+                }
+              },
+              "queryRef": "_Medidas.Grupo do teste",
+              "nativeQueryRef": "Grupo do teste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Hipótese do teste"
+                }
+              },
+              "queryRef": "_Medidas.Hipótese do teste",
+              "nativeQueryRef": "Hipótese do teste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Resultado do teste"
+                }
+              },
+              "queryRef": "_Medidas.Resultado do teste",
+              "nativeQueryRef": "Resultado do teste"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"padding\": {\n    \"left\": 2,\n    \"top\": 2,\n    \"right\": 58,\n    \"bottom\": 4\n  },\n  \"transform\": [\n    {\n      \"filter\": \"datum[''Hipótese do teste''] == ''H1''\"\n    },\n    {\n      \"calculate\": \"datum[''Teste''] + '' ('' + datum[''Estatística do teste''] + '')''\",\n      \"as\": \"linha\"\n    }\n  ],\n  \"encoding\": {\n    \"y\": {\n      \"field\": \"linha\",\n      \"type\": \"nominal\",\n      \"sort\": {\n        \"field\": \"ordem_teste\",\n        \"order\": \"ascending\"\n      },\n      \"title\": null,\n      \"axis\": {\n        \"labelLimit\": 260,\n        \"ticks\": false\n      }\n    },\n    \"tooltip\": [\n      {\n        \"field\": \"Teste\"\n      },\n      {\n        \"field\": \"Grupo do teste\",\n        \"title\": \"Grupo\"\n      },\n      {\n        \"field\": \"Estatística do teste\",\n        \"title\": \"Estatística\"\n      },\n      {\n        \"field\": \"Estimativa do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"Estimativa\",\n        \"format\": \"+.3f\"\n      },\n      {\n        \"field\": \"IC inferior do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"IC inferior\",\n        \"format\": \"+.3f\"\n      },\n      {\n        \"field\": \"IC superior do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"IC superior\",\n        \"format\": \"+.3f\"\n      },\n      {\n        \"field\": \"p do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"p\",\n        \"format\": \".3f\"\n      },\n      {\n        \"field\": \"n do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"n\",\n        \"format\": \",.0f\"\n      },\n      {\n        \"field\": \"Resultado do teste\",\n        \"title\": \"Resultado\"\n      }\n    ]\n  },\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#A19F9D\",\n        \"strokeDash\": [\n          4,\n          3\n        ]\n      },\n      \"encoding\": {\n        \"y\": null,\n        \"x\": {\n          \"datum\": 0,\n          \"type\": \"quantitative\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#8A8886\",\n        \"strokeWidth\": 2\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"IC inferior do teste\",\n          \"type\": \"quantitative\",\n          \"title\": \"Estimativa (b ou rho) e IC de 95 %\",\n          \"scale\": {\n            \"zero\": true,\n            \"nice\": true\n          }\n        },\n        \"x2\": {\n          \"field\": \"IC superior do teste\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"point\",\n        \"filled\": true,\n        \"shape\": \"square\",\n        \"size\": 70,\n        \"stroke\": \"#191919\",\n        \"strokeWidth\": 1.5\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"Estimativa do teste\",\n          \"type\": \"quantitative\",\n          \"title\": \"Estimativa (b ou rho) e IC de 95 %\",\n          \"scale\": {\n            \"zero\": true,\n            \"nice\": true\n          }\n        },\n        \"fill\": {\n          \"condition\": {\n            \"test\": \"datum[''Grupo do teste''] == ''Principal''\",\n            \"value\": \"#191919\"\n          },\n          \"value\": \"#FFFFFF\"\n        }\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"calculate\": \"datum[''p do teste''] < 0.001 ? ''p < 0,001'' : ''p '' + format(datum[''p do teste''], ''.2f'')\",\n          \"as\": \"rot_p\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"fontSize\": 10,\n        \"color\": \"#605E5C\",\n        \"align\": \"left\",\n        \"dx\": 8\n      },\n      \"encoding\": {\n        \"x\": {\n          \"value\": {\n            \"expr\": \"width\"\n          }\n        },\n        \"text\": {\n          \"field\": \"rot_p\"\n        }\n      }\n    }\n  ],\n  \"width\": 420,\n  \"height\": 145\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"locale\": {\n    \"number\": {\n      \"decimal\": \",\",\n      \"thousands\": \".\",\n      \"grouping\": [\n        3\n      ],\n      \"currency\": [\n        \"R$ \",\n        \"\"\n      ]\n    },\n    \"time\": {\n      \"dateTime\": \"%A, %e de %B de %Y. %X\",\n      \"date\": \"%d/%m/%Y\",\n      \"time\": \"%H:%M:%S\",\n      \"periods\": [\n        \"AM\",\n        \"PM\"\n      ],\n      \"days\": [\n        \"domingo\",\n        \"segunda\",\n        \"terça\",\n        \"quarta\",\n        \"quinta\",\n        \"sexta\",\n        \"sábado\"\n      ],\n      \"shortDays\": [\n        \"dom\",\n        \"seg\",\n        \"ter\",\n        \"qua\",\n        \"qui\",\n        \"sex\",\n        \"sáb\"\n      ],\n      \"months\": [\n        \"janeiro\",\n        \"fevereiro\",\n        \"março\",\n        \"abril\",\n        \"maio\",\n        \"junho\",\n        \"julho\",\n        \"agosto\",\n        \"setembro\",\n        \"outubro\",\n        \"novembro\",\n        \"dezembro\"\n      ],\n      \"shortMonths\": [\n        \"jan\",\n        \"fev\",\n        \"mar\",\n        \"abr\",\n        \"mai\",\n        \"jun\",\n        \"jul\",\n        \"ago\",\n        \"set\",\n        \"out\",\n        \"nov\",\n        \"dez\"\n      ]\n    }\n  },\n  \"autosize\": {\n    \"type\": \"fit\",\n    \"contains\": \"padding\"\n  },\n  \"background\": \"transparent\",\n  \"font\": \"Segoe UI, Open Sans, sans-serif\",\n  \"view\": {\n    \"stroke\": null\n  },\n  \"axis\": {\n    \"labelColor\": \"#605E5C\",\n    \"titleColor\": \"#605E5C\",\n    \"labelFontSize\": 10,\n    \"titleFontSize\": 10,\n    \"titleFontWeight\": \"normal\",\n    \"gridColor\": \"#EDEBE9\",\n    \"domain\": false,\n    \"tickColor\": \"#E1DFDD\"\n  },\n  \"legend\": {\n    \"labelColor\": \"#605E5C\",\n    \"titleColor\": \"#605E5C\",\n    \"labelFontSize\": 10,\n    \"symbolType\": \"circle\",\n    \"labelLimit\": 320\n  },\n  \"bar\": {\n    \"cornerRadiusEnd\": 0\n  },\n  \"line\": {\n    \"strokeWidth\": 2\n  }\n}'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "locale": {
+              "expr": {
+                "Literal": {
+                  "Value": "'pt-BR'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'H1 e as robustezes, países'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#191919'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'H1 e as robustezes, países'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

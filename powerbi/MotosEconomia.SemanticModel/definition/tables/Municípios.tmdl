@@ -1,0 +1,65 @@
+/// Os 5.571 municípios do IBGE com região e centroide (gold/dim_municipio)
+table 'Municípios'
+	lineageTag: 909342d9-6e02-546d-aa91-d1099036ad62
+
+	column codigo_ibge
+		dataType: int64
+		isKey
+		isHidden
+		lineageTag: 697e4a0c-325a-5178-ade3-88d2a2853ba5
+		summarizeBy: none
+		sourceColumn: codigo_ibge
+
+	column 'Município'
+		dataType: string
+		lineageTag: c78d54df-7748-5029-8533-dbc20413daac
+		summarizeBy: none
+		sourceColumn: Município
+
+	column UF
+		dataType: string
+		lineageTag: 942814b8-32db-59e6-a972-aed1f83d195c
+		summarizeBy: none
+		sourceColumn: UF
+
+	column 'Região'
+		dataType: string
+		lineageTag: 35272020-c4d8-5ded-9c66-95d332e71c44
+		summarizeBy: none
+		sourceColumn: Região
+
+	/// Centroide do município (API de malhas do IBGE)
+	column latitude
+		dataType: double
+		isHidden
+		lineageTag: a8d26edf-365c-5326-b744-695cb31550f9
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		isHidden
+		lineageTag: 6395c1e4-6a33-506a-b8ba-6c45fb3c732e
+		summarizeBy: none
+		sourceColumn: longitude
+
+	/// Nome com a UF: há nomes repetidos entre estados
+	column 'Município (UF)'
+		dataType: string
+		lineageTag: 1df2e213-0fd3-553f-a4dc-ea06f322ace7
+		summarizeBy: none
+		sourceColumn: Município (UF)
+
+	partition 'Municípios' = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "dim_municipio.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"codigo_ibge", "municipio", "uf", "regiao", "latitude", "longitude"}),
+				    Nova1 = Table.AddColumn(Colunas, "Município (UF)", each [municipio] & " (" & [uf] & ")"),
+				    Nomes = Table.RenameColumns(Nova1, {{"municipio", "Município"}, {"uf", "UF"}, {"regiao", "Região"}}),
+				    Tipos = Table.TransformColumnTypes(Nomes, {{"codigo_ibge", Int64.Type}, {"Município", type text}, {"UF", type text}, {"Região", type text}, {"latitude", type number}, {"longitude", type number}, {"Município (UF)", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

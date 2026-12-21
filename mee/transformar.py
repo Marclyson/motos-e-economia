@@ -12,6 +12,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 BANCO = RAIZ / "dados" / "mee.duckdb"
 SQL_GOLD = RAIZ / "sql"
 FONTES_CSV = RAIZ / "referencias" / "fontes.csv"
+CENTROIDES_CSV = RAIZ / "referencias" / "municipios_centroides.csv"
 
 
 def transformar(con, fontes_csv: Path | None = None) -> list[Path]:
@@ -20,7 +21,8 @@ def transformar(con, fontes_csv: Path | None = None) -> list[Path]:
     arquivos = sorted(SQL_GOLD.glob("gold_*.sql"))
     for caminho in arquivos:
         sql = caminho.read_text(encoding="utf-8")
-        parametros = [str(fontes_csv)] if caminho.name == "gold_7_dim_fonte.sql" else None
+        parametros = {"gold_7_dim_fonte.sql": [str(fontes_csv)],
+                      "gold_4_dim_municipio.sql": [str(CENTROIDES_CSV)]}.get(caminho.name)
         for parte in [trecho.strip() for trecho in sql.split(";") if trecho.strip()]:
             if parametros is not None:
                 con.execute(parte, parametros)

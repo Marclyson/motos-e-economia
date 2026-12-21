@@ -159,3 +159,16 @@ def test_dim_fonte_quatro_linhas():
         ('ITF/OCDE', 'uso com referência à fonte'),
         ('Senatran', 'domínio público'),
     ]
+
+
+def test_dim_municipio_com_centroide_do_ibge():
+    con = duckdb.connect()
+    _montar(con)
+    con.execute("INSERT INTO ref_municipio_ibge VALUES (2611606, 'RECIFE', 'PE')")
+    con.execute("INSERT INTO ref_municipio_ibge VALUES (9999999, 'SEM MALHA', 'PE')")
+    transformar(con, FONTES_CSV)
+    linhas = {c: (la, lo) for c, la, lo in con.execute(
+        "SELECT codigo_ibge, latitude, longitude FROM dim_municipio").fetchall()}
+    lat, lon = linhas[2611606]
+    assert -8.2 < lat < -7.9 and -35.1 < lon < -34.8  # Recife, e não latitude e longitude trocadas
+    assert linhas[9999999] == (None, None)  # município sem malha fica no modelo, fora do mapa

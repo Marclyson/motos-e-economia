@@ -1,3 +1,6 @@
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+# scripts da skill dome-powerbi-architect, copiados sem mudança
+extend-exclude = ["scripts/pbip/validar_pbip.py", "scripts/pbip/layout_celular_pbir.py",
+                  "scripts/pbip/acessibilidade_pbir.py", "scripts/pbip/gerar_tour_pbir.py"]

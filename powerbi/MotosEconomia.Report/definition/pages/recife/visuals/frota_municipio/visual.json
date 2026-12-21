@@ -1,0 +1,283 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "frota_municipio",
+  "position": {
+    "x": 96,
+    "y": 192,
+    "z": 2800,
+    "height": 245,
+    "width": 560,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Meses"
+                    }
+                  },
+                  "Property": "Mês"
+                }
+              },
+              "queryRef": "Meses.Mês",
+              "nativeQueryRef": "Mês"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Motos no município"
+                }
+              },
+              "queryRef": "_Medidas.Motos no município",
+              "nativeQueryRef": "Motos no município"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Automóveis no município"
+                }
+              },
+              "queryRef": "_Medidas.Automóveis no município",
+              "nativeQueryRef": "Automóveis no município"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Ciclomotores no município"
+                }
+              },
+              "queryRef": "_Medidas.Ciclomotores no município",
+              "nativeQueryRef": "Ciclomotores no município"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Município em foco"
+                }
+              },
+              "queryRef": "_Medidas.Município em foco",
+              "nativeQueryRef": "Município em foco"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"transform\": [\n    {\n      \"fold\": [\n        \"Motos no município\",\n        \"Automóveis no município\"\n      ],\n      \"as\": [\n        \"veiculo\",\n        \"valor\"\n      ]\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"line\",\n        \"strokeWidth\": 2\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"Mês\",\n          \"type\": \"temporal\",\n          \"title\": null\n        },\n        \"y\": {\n          \"field\": \"valor\",\n          \"type\": \"quantitative\",\n          \"title\": \"Veículos na frota\",\n          \"axis\": {\n            \"format\": \"~s\"\n          }\n        },\n        \"color\": {\n          \"field\": \"veiculo\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              \"Motos no município\",\n              \"Automóveis no município\"\n            ],\n            \"range\": [\n              \"#F2C811\",\n              \"#191919\"\n            ]\n          },\n          \"legend\": null\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.2\n            }\n          ],\n          \"value\": 1.0\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"Mês\",\n            \"type\": \"temporal\",\n            \"title\": \"Mês\",\n            \"format\": \"%d/%m/%Y\"\n          },\n          {\n            \"field\": \"Motos no município\",\n            \"type\": \"quantitative\",\n            \"title\": \"Motos no município\",\n            \"format\": \",.0f\"\n          },\n          {\n            \"field\": \"Automóveis no município\",\n            \"type\": \"quantitative\",\n            \"title\": \"Automóveis no município\",\n            \"format\": \",.0f\"\n          },\n          {\n            \"field\": \"Ciclomotores no município\",\n            \"type\": \"quantitative\",\n            \"title\": \"Ciclomotores no município\",\n            \"format\": \",.0f\"\n          }\n        ]\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"joinaggregate\": [\n            {\n              \"op\": \"max\",\n              \"field\": \"Mês\",\n              \"as\": \"ultimo\"\n            }\n          ],\n          \"groupby\": [\n            \"veiculo\"\n          ]\n        },\n        {\n          \"filter\": \"datum[''Mês''] == datum.ultimo\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"dx\": 5,\n        \"fontSize\": 10,\n        \"fontWeight\": \"bold\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"Mês\",\n          \"type\": \"temporal\",\n          \"title\": null\n        },\n        \"y\": {\n          \"field\": \"valor\",\n          \"type\": \"quantitative\",\n          \"title\": \"Veículos na frota\",\n          \"axis\": {\n            \"format\": \"~s\"\n          }\n        },\n        \"text\": {\n          \"field\": \"veiculo\"\n        },\n        \"color\": {\n          \"field\": \"veiculo\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              \"Motos no município\",\n              \"Automóveis no município\"\n            ],\n            \"range\": [\n              \"#F2C811\",\n              \"#191919\"\n            ]\n          },\n          \"legend\": null\n        }\n      }\n    }\n  ],\n  \"width\": 536,\n  \"height\": 191\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"locale\": {\n    \"number\": {\n      \"decimal\": \",\",\n      \"thousands\": \".\",\n      \"grouping\": [\n        3\n      ],\n      \"currency\": [\n        \"R$ \",\n        \"\"\n      ]\n    },\n    \"time\": {\n      \"dateTime\": \"%A, %e de %B de %Y. %X\",\n      \"date\": \"%d/%m/%Y\",\n      \"time\": \"%H:%M:%S\",\n      \"periods\": [\n        \"AM\",\n        \"PM\"\n      ],\n      \"days\": [\n        \"domingo\",\n        \"segunda\",\n        \"terça\",\n        \"quarta\",\n        \"quinta\",\n        \"sexta\",\n        \"sábado\"\n      ],\n      \"shortDays\": [\n        \"dom\",\n        \"seg\",\n        \"ter\",\n        \"qua\",\n        \"qui\",\n        \"sex\",\n        \"sáb\"\n      ],\n      \"months\": [\n        \"janeiro\",\n        \"fevereiro\",\n        \"março\",\n        \"abril\",\n        \"maio\",\n        \"junho\",\n        \"julho\",\n        \"agosto\",\n        \"setembro\",\n        \"outubro\",\n        \"novembro\",\n        \"dezembro\"\n      ],\n      \"shortMonths\": [\n        \"jan\",\n        \"fev\",\n        \"mar\",\n        \"abr\",\n        \"mai\",\n        \"jun\",\n        \"jul\",\n        \"ago\",\n        \"set\",\n        \"out\",\n        \"nov\",\n        \"dez\"\n      ]\n    }\n  },\n  \"autosize\": {\n    \"type\": \"fit\",\n    \"contains\": \"padding\"\n  },\n  \"background\": \"transparent\",\n  \"font\": \"Segoe UI, Open Sans, sans-serif\",\n  \"view\": {\n    \"stroke\": null\n  },\n  \"axis\": {\n    \"labelColor\": \"#605E5C\",\n    \"titleColor\": \"#605E5C\",\n    \"labelFontSize\": 10,\n    \"titleFontSize\": 10,\n    \"titleFontWeight\": \"normal\",\n    \"gridColor\": \"#EDEBE9\",\n    \"domain\": false,\n    \"tickColor\": \"#E1DFDD\"\n  },\n  \"legend\": {\n    \"labelColor\": \"#605E5C\",\n    \"titleColor\": \"#605E5C\",\n    \"labelFontSize\": 10,\n    \"symbolType\": \"circle\",\n    \"labelLimit\": 320\n  },\n  \"bar\": {\n    \"cornerRadiusEnd\": 0\n  },\n  \"line\": {\n    \"strokeWidth\": 2\n  }\n}'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "locale": {
+              "expr": {
+                "Literal": {
+                  "Value": "'pt-BR'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Motos e automóveis no município, mês a mês'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#191919'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Motos e automóveis no município, mês a mês'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

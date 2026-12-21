@@ -1,0 +1,45 @@
+/// Brasil em 2013 e 2014 pelo ITF e pela Senatran (gold/gold_pais_ano)
+table 'Brasil nas duas fontes'
+	isHidden
+	lineageTag: 2cfc5921-d377-5c4f-beb0-b0ce79bda1dc
+
+	column ano
+		dataType: int64
+		isHidden
+		lineageTag: 2695b114-286e-517b-a4e6-35e452cf4cb0
+		summarizeBy: none
+		sourceColumn: ano
+
+	column fonte_frota
+		dataType: string
+		isHidden
+		lineageTag: f877c42b-672e-5f54-949e-67ecf650599d
+		summarizeBy: none
+		sourceColumn: fonte_frota
+
+	column motos_por_mil
+		dataType: double
+		isHidden
+		lineageTag: 89edc97d-c0df-5b47-bed7-571fdb3c87b8
+		summarizeBy: none
+		sourceColumn: motos_por_mil
+
+	column carros_por_mil
+		dataType: double
+		isHidden
+		lineageTag: b0908284-449b-5a2c-8c72-6e2675061d7f
+		summarizeBy: none
+		sourceColumn: carros_por_mil
+
+	partition 'Brasil nas duas fontes' = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "gold_pais_ano.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"iso3", "ano", "fonte_frota", "motos_por_mil", "carros_por_mil"}),
+				    Linhas = Table.SelectRows(Colunas, each [iso3] = "BRA" and [ano] >= 2013 and [ano] <= 2014),
+				    Tipos = Table.TransformColumnTypes(Linhas, {{"iso3", type text}, {"ano", Int64.Type}, {"fonte_frota", type text}, {"motos_por_mil", type number}, {"carros_por_mil", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

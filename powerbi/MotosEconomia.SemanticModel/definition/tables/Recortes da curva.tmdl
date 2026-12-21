@@ -1,0 +1,71 @@
+/// Média do H1 ou um ano de 1994 a 2024, para as páginas A curva e Moto ou carro (tabela solta)
+table 'Recortes da curva'
+	lineageTag: 7d0eebcd-d826-5a82-838f-ad8927a62ff2
+
+	/// Média de 2015 a 2019 (a amostra do teste H1) ou um ano
+	column Recorte
+		dataType: string
+		lineageTag: 4f5e4bb0-6a3b-5c73-9a1f-3a56f32f48d6
+		summarizeBy: none
+		sourceColumn: Recorte
+		sortByColumn: ordem_recorte
+
+	/// 0 na média de 2015 a 2019
+	column ano_recorte
+		dataType: int64
+		isHidden
+		lineageTag: 5290119b-ab5f-525a-bc0e-f493255c896f
+		summarizeBy: none
+		sourceColumn: ano_recorte
+
+	column ordem_recorte
+		dataType: int64
+		isHidden
+		lineageTag: 6cc5d866-432c-5e8b-89a6-cb7d6af93116
+		summarizeBy: none
+		sourceColumn: ordem_recorte
+
+	partition 'Recortes da curva' = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [#"Recorte" = text, #"ano_recorte" = (Int64.Type), #"ordem_recorte" = (Int64.Type)],
+				        {
+				        {"Média 2015-2019 (teste H1)", 0, 0},
+				        {"2024", 2024, 1},
+				        {"2023", 2023, 2},
+				        {"2022", 2022, 3},
+				        {"2021", 2021, 4},
+				        {"2020", 2020, 5},
+				        {"2019", 2019, 6},
+				        {"2018", 2018, 7},
+				        {"2017", 2017, 8},
+				        {"2016", 2016, 9},
+				        {"2015", 2015, 10},
+				        {"2014", 2014, 11},
+				        {"2013", 2013, 12},
+				        {"2012", 2012, 13},
+				        {"2011", 2011, 14},
+				        {"2010", 2010, 15},
+				        {"2009", 2009, 16},
+				        {"2008", 2008, 17},
+				        {"2007", 2007, 18},
+				        {"2006", 2006, 19},
+				        {"2005", 2005, 20},
+				        {"2004", 2004, 21},
+				        {"2003", 2003, 22},
+				        {"2002", 2002, 23},
+				        {"2001", 2001, 24},
+				        {"2000", 2000, 25},
+				        {"1999", 1999, 26},
+				        {"1998", 1998, 27},
+				        {"1997", 1997, 28},
+				        {"1996", 1996, 29},
+				        {"1995", 1995, 30},
+				        {"1994", 1994, 31}
+				        })
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table

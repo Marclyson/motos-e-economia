@@ -1,4 +1,4 @@
-.PHONY: install carga gold analise test check incremental
+.PHONY: install carga gold analise painel test check incremental
 
 install:
 	pip install -r requirements.txt
@@ -11,6 +11,9 @@ gold:
 
 analise:
 	python -m mee.analise && python -m mee.exportar
+
+painel:
+	python scripts/pbip/gerar_pbip.py
 
 test:
 	python -m pytest -q

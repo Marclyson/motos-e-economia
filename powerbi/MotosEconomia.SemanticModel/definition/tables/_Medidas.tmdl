@@ -1,0 +1,2633 @@
+/// Medidas do painel
+table _Medidas
+	lineageTag: 0c0975cf-2831-5c6d-8d05-03ef2df05530
+
+	/// Ano escolhido no recorte; 0 = média de 2015 a 2019, a amostra do teste H1
+	measure 'Ano da curva' = SELECTEDVALUE ( 'Recortes da curva'[ano_recorte], 0 )
+		formatString: 0
+		displayFolder: Países
+		lineageTag: 52225c6e-12f6-569d-8235-5ba64d29e2f2
+
+	/// Recorte escolhido, em texto
+	measure 'Recorte da curva (texto)' = SELECTEDVALUE ( 'Recortes da curva'[Recorte], "Média 2015-2019 (teste H1)" )
+		displayFolder: Países
+		lineageTag: 0eb1f0a8-b9c9-5828-afa1-768516432dae
+
+	/// Motos por mil habitantes no recorte: média de 2015 a 2019 dos países do H1 ou o valor do ano escolhido (com vários países, a média simples deles)
+	measure 'Motos por mil (país)' =
+			VAR _a = [Ano da curva]
+			RETURN
+			    IF (
+			        _a = 0,
+			        AVERAGE ( 'Amostra do H1'[motos_media] ),
+			        CALCULATE ( AVERAGE ( 'Países por ano'[motos_por_mil] ), 'Países por ano'[Ano] = _a )
+			    )
+		formatString: #,0.0
+		displayFolder: Países
+		lineageTag: afbd671b-100a-5b25-ba3b-b77ee9abc465
+
+	/// Carros por mil habitantes no recorte: média de 2015 a 2019 dos países do H1 ou o valor do ano escolhido (com vários países, a média simples deles)
+	measure 'Carros por mil (país)' =
+			VAR _a = [Ano da curva]
+			RETURN
+			    IF (
+			        _a = 0,
+			        AVERAGE ( 'Amostra do H1'[carros_media] ),
+			        CALCULATE ( AVERAGE ( 'Países por ano'[carros_por_mil] ), 'Países por ano'[Ano] = _a )
+			    )
+		formatString: #,0.0
+		displayFolder: Países
+		lineageTag: d74cc307-e3cf-5bc3-9547-86167e854d41
+
+	/// PIB per capita PPC (US$ internacional de 2021) no recorte: média de 2015 a 2019 dos países do H1 ou o valor do ano escolhido (com vários países, a média simples deles)
+	measure 'PIB PPC (país)' =
+			VAR _a = [Ano da curva]
+			RETURN
+			    IF (
+			        _a = 0,
+			        AVERAGE ( 'Amostra do H1'[pib_media] ),
+			        CALCULATE ( AVERAGE ( 'Países por ano'[pib_ppc] ), 'Países por ano'[Ano] = _a )
+			    )
+		formatString: #,0
+		displayFolder: Países
+		lineageTag: 16f022dc-feea-5874-b199-521959e3fea2
+
+	/// Países com motos e PIB no recorte (os pontos da curva)
+	measure 'Países na curva' =
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( 'Países'[iso3] ), "@x", [PIB PPC (país)], "@y", [Motos por mil (país)] ),
+			        [@x] > 0 && [@y] > 0
+			    )
+			VAR _l = ADDCOLUMNS ( _t, "@lx", LN ( MAX ( [@x], 0.000001 ) ), "@ly", LN ( MAX ( [@y], 0.000001 ) ) )
+			VAR _n = COUNTROWS ( _l )
+			VAR _mx = AVERAGEX ( _l, [@lx] )
+			VAR _my = AVERAGEX ( _l, [@ly] )
+			VAR _sxy = SUMX ( _l, ( [@lx] - _mx ) * ( [@ly] - _my ) )
+			VAR _sxx = SUMX ( _l, ( [@lx] - _mx ) ^ 2 )
+			VAR _syy = SUMX ( _l, ( [@ly] - _my ) ^ 2 )
+			RETURN
+			    _n
+		formatString: #,0
+		displayFolder: Países
+		lineageTag: 4e80e157-ebb1-5b8c-8a42-b90991271bca
+
+	/// b de ln(motos por mil) contra ln(PIB PPC) nos países do recorte e do filtro, mínimos quadrados simples
+	measure 'Inclinação no recorte' =
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( 'Países'[iso3] ), "@x", [PIB PPC (país)], "@y", [Motos por mil (país)] ),
+			        [@x] > 0 && [@y] > 0
+			    )
+			VAR _l = ADDCOLUMNS ( _t, "@lx", LN ( MAX ( [@x], 0.000001 ) ), "@ly", LN ( MAX ( [@y], 0.000001 ) ) )
+			VAR _n = COUNTROWS ( _l )
+			VAR _mx = AVERAGEX ( _l, [@lx] )
+			VAR _my = AVERAGEX ( _l, [@ly] )
+			VAR _sxy = SUMX ( _l, ( [@lx] - _mx ) * ( [@ly] - _my ) )
+			VAR _sxx = SUMX ( _l, ( [@lx] - _mx ) ^ 2 )
+			VAR _syy = SUMX ( _l, ( [@ly] - _my ) ^ 2 )
+			RETURN
+			    IF ( _n >= 3, DIVIDE ( _sxy, _sxx ) )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Países
+		lineageTag: 86e48adc-743f-5465-99c5-f454436dd09b
+
+	/// r entre ln(motos por mil) e ln(PIB PPC) nos países do recorte e do filtro
+	measure 'Correlação no recorte' =
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( 'Países'[iso3] ), "@x", [PIB PPC (país)], "@y", [Motos por mil (país)] ),
+			        [@x] > 0 && [@y] > 0
+			    )
+			VAR _l = ADDCOLUMNS ( _t, "@lx", LN ( MAX ( [@x], 0.000001 ) ), "@ly", LN ( MAX ( [@y], 0.000001 ) ) )
+			VAR _n = COUNTROWS ( _l )
+			VAR _mx = AVERAGEX ( _l, [@lx] )
+			VAR _my = AVERAGEX ( _l, [@ly] )
+			VAR _sxy = SUMX ( _l, ( [@lx] - _mx ) * ( [@ly] - _my ) )
+			VAR _sxx = SUMX ( _l, ( [@lx] - _mx ) ^ 2 )
+			VAR _syy = SUMX ( _l, ( [@ly] - _my ) ^ 2 )
+			RETURN
+			    IF ( _n >= 3, DIVIDE ( _sxy, SQRT ( _sxx * _syy ) ) )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Países
+		lineageTag: 64b1624b-f7d6-5f3a-9ee5-daef9a79efb6
+
+	/// Motos por mil (país) do Brasil no recorte, com qualquer filtro de país
+	measure 'Motos por mil do Brasil' = CALCULATE ( [Motos por mil (país)], REMOVEFILTERS ( 'Países' ), 'Países'[iso3] = "BRA" )
+		formatString: #,0.0
+		displayFolder: Países
+		lineageTag: 173921a4-cc22-539e-acec-a11dc8caf042
+
+	/// PIB PPC (país) do Brasil no recorte, com qualquer filtro de país
+	measure 'PIB PPC do Brasil' = CALCULATE ( [PIB PPC (país)], REMOVEFILTERS ( 'Países' ), 'Países'[iso3] = "BRA" )
+		formatString: #,0
+		displayFolder: Países
+		lineageTag: 4a1f99fa-fd42-51ff-8095-2f621cc9d51b
+
+	/// Mediana das motos por mil habitantes entre os países do recorte
+	measure 'Mediana de motos por mil (países)' = MEDIANX ( FILTER ( VALUES ( 'Países'[iso3] ), NOT ISBLANK ( [Motos por mil (país)] ) ), [Motos por mil (país)] )
+		formatString: #,0.0
+		displayFolder: Países
+		lineageTag: 0c5d2b18-ef81-5e7f-b807-17b9b6416918
+
+	/// motos_por_mil no país e ano do contexto, sem o ano parcial
+	measure 'Motos por mil (ano)' = CALCULATE ( AVERAGE ( 'Países por ano'[motos_por_mil] ), 'Países por ano'[parcial] = FALSE () )
+		formatString: #,0.0
+		displayFolder: Trajetórias
+		lineageTag: 292af0d3-d554-5113-aae4-70a4b0fc2e20
+
+	/// carros_por_mil no país e ano do contexto, sem o ano parcial
+	measure 'Carros por mil (ano)' = CALCULATE ( AVERAGE ( 'Países por ano'[carros_por_mil] ), 'Países por ano'[parcial] = FALSE () )
+		formatString: #,0.0
+		displayFolder: Trajetórias
+		lineageTag: 6bd11ab0-7ebb-5ae1-8df8-2e46c005af1e
+
+	/// pib_ppc no país e ano do contexto, sem o ano parcial
+	measure 'PIB PPC (ano)' = CALCULATE ( AVERAGE ( 'Países por ano'[pib_ppc] ), 'Países por ano'[parcial] = FALSE () )
+		formatString: #,0
+		displayFolder: Trajetórias
+		lineageTag: 0f8b552d-9611-5133-9399-d46eb356201a
+
+	/// Primeiro ano com motos do país no filtro
+	measure 'Primeiro ano da trajetória' = CALCULATE ( MIN ( 'Países por ano'[Ano] ), 'Países por ano'[parcial] = FALSE (), NOT ISBLANK ( 'Países por ano'[motos_por_mil] ) )
+		formatString: 0
+		displayFolder: Trajetórias
+		lineageTag: b0a23a09-0b37-5663-bd64-f49d9228c41b
+
+	/// Último ano completo com motos do país
+	measure 'Último ano da trajetória' = CALCULATE ( MAX ( 'Países por ano'[Ano] ), 'Países por ano'[parcial] = FALSE (), NOT ISBLANK ( 'Países por ano'[motos_por_mil] ) )
+		formatString: 0
+		displayFolder: Trajetórias
+		lineageTag: 8759eb47-9f1d-5492-9e06-954d3846f55f
+
+	/// Motos por mil no primeiro ano do país (um país por vez)
+	measure 'Motos por mil no primeiro ano' =
+			VAR _p = [Primeiro ano da trajetória]
+			RETURN
+			    CALCULATE ( [Motos por mil (ano)], 'Países por ano'[Ano] = _p )
+		formatString: #,0.0
+		displayFolder: Trajetórias
+		lineageTag: 34c0db42-b417-5ba4-9345-f343a193636f
+
+	/// Motos por mil no último ano completo do país (um país por vez)
+	measure 'Motos por mil no último ano' =
+			VAR _u = [Último ano da trajetória]
+			RETURN
+			    CALCULATE ( [Motos por mil (ano)], 'Países por ano'[Ano] = _u )
+		formatString: #,0.0
+		displayFolder: Trajetórias
+		lineageTag: 87f602c0-e3f5-5a94-9d61-b4e52d5a2e82
+
+	/// Países do filtro com pelo menos dois anos de motos
+	measure 'Países com trajetória' = COUNTROWS ( FILTER ( VALUES ( 'Países'[iso3] ), NOT ISBLANK ( [Motos por mil no primeiro ano] ) && [Último ano da trajetória] > [Primeiro ano da trajetória] ) ) + 0
+		formatString: #,0
+		displayFolder: Trajetórias
+		lineageTag: 2bd29a2e-697f-58e3-ad12-640a0adbbe5c
+
+	/// Países do filtro com menos motos por mil no último ano que no primeiro
+	measure 'Países que perderam motos' = COUNTROWS ( FILTER ( FILTER ( VALUES ( 'Países'[iso3] ), NOT ISBLANK ( [Motos por mil no primeiro ano] ) && [Último ano da trajetória] > [Primeiro ano da trajetória] ), [Motos por mil no último ano] < [Motos por mil no primeiro ano] ) ) + 0
+		formatString: #,0
+		displayFolder: Trajetórias
+		lineageTag: 30ff2371-90bf-586d-81b0-233ff73aa539
+
+	/// Motos por mil habitantes do país ou da UF no recorte (UF: soma dos municípios em dezembro)
+	measure 'Motos por mil (lugar)' =
+			VAR _a = [Ano da curva]
+			VAR _anos = FILTER (
+			        ALL ( 'Municípios por ano'[Ano] ),
+			        IF ( _a = 0, 'Municípios por ano'[Ano] >= 2015 && 'Municípios por ano'[Ano] <= 2019, 'Municípios por ano'[Ano] = _a )
+			    )
+			RETURN
+			    SWITCH (
+			        SELECTEDVALUE ( 'Lugares'[tipo] ),
+			        "País", CALCULATE ( [Motos por mil (país)], TREATAS ( VALUES ( 'Lugares'[chave] ), 'Países'[iso3] ) ),
+			        "UF", CALCULATE (
+			            DIVIDE ( SUM ( 'Municípios por ano'[motos] ), SUM ( 'Municípios por ano'[populacao] ) ) * 1000,
+			            TREATAS ( VALUES ( 'Lugares'[chave] ), 'Municípios'[UF] ),
+			            _anos
+			        )
+			    )
+		formatString: #,0.0
+		displayFolder: Moto ou carro
+		lineageTag: ef120318-7009-5eff-9c0a-9fb19f76a264
+
+	/// Carros (automóvel, camioneta e caminhonete) por mil habitantes do país ou da UF no recorte
+	measure 'Carros por mil (lugar)' =
+			VAR _a = [Ano da curva]
+			VAR _anos = FILTER (
+			        ALL ( 'Municípios por ano'[Ano] ),
+			        IF ( _a = 0, 'Municípios por ano'[Ano] >= 2015 && 'Municípios por ano'[Ano] <= 2019, 'Municípios por ano'[Ano] = _a )
+			    )
+			RETURN
+			    SWITCH (
+			        SELECTEDVALUE ( 'Lugares'[tipo] ),
+			        "País", CALCULATE ( [Carros por mil (país)], TREATAS ( VALUES ( 'Lugares'[chave] ), 'Países'[iso3] ) ),
+			        "UF", CALCULATE (
+			            DIVIDE ( SUM ( 'Municípios por ano'[carros] ), SUM ( 'Municípios por ano'[populacao] ) ) * 1000,
+			            TREATAS ( VALUES ( 'Lugares'[chave] ), 'Municípios'[UF] ),
+			            _anos
+			        )
+			    )
+		formatString: #,0.0
+		displayFolder: Moto ou carro
+		lineageTag: 26468397-af34-5cf7-b83c-2a58a15fcb06
+
+	/// Motos por carro no país ou na UF; acima de 1, mais motos que carros
+	measure 'Razão moto/carro' = DIVIDE ( [Motos por mil (lugar)], [Carros por mil (lugar)] )
+		formatString: 0.00
+		displayFolder: Moto ou carro
+		lineageTag: 1ba9bcf4-c12d-5c52-b89d-be41d7e0ea75
+
+	/// PIB per capita em reais correntes dos municípios do contexto (PIB somado ÷ população)
+	measure 'PIB per capita da UF em R$' = DIVIDE ( SUMX ( 'Municípios por ano', 'Municípios por ano'[pib_per_capita] * 'Municípios por ano'[populacao] ), SUM ( 'Municípios por ano'[populacao] ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Moto ou carro
+		lineageTag: 07a353f0-df19-52ef-9613-be21c5944016
+
+	/// PIB per capita PPC do país; na UF, o PIB PPC do Brasil vezes a razão entre o PIB per capita da UF e o do Brasil no mesmo ano (aproximação: mesma paridade de poder de compra no país inteiro)
+	measure 'PIB PPC (lugar)' =
+			VAR _a = [Ano da curva]
+			VAR _anos = FILTER (
+			        ALL ( 'Municípios por ano'[Ano] ),
+			        IF ( _a = 0, 'Municípios por ano'[Ano] >= 2015 && 'Municípios por ano'[Ano] <= 2019, 'Municípios por ano'[Ano] = _a )
+			    )
+			VAR _uf =
+			    AVERAGEX (
+			        _anos,
+			        VAR _ano = 'Municípios por ano'[Ano]
+			        VAR _rel =
+			            DIVIDE (
+			                CALCULATE ( [PIB per capita da UF em R$], TREATAS ( VALUES ( 'Lugares'[chave] ), 'Municípios'[UF] ) ),
+			                CALCULATE ( [PIB per capita da UF em R$], REMOVEFILTERS ( 'Municípios' ) )
+			            )
+			        VAR _br =
+			            CALCULATE (
+			                AVERAGE ( 'Países por ano'[pib_ppc] ),
+			                REMOVEFILTERS ( 'Países' ),
+			                'Países por ano'[iso3] = "BRA",
+			                'Países por ano'[Ano] = _ano
+			            )
+			        RETURN
+			            IF ( NOT ISBLANK ( _rel ) && NOT ISBLANK ( _br ), _rel * _br )
+			    )
+			RETURN
+			    SWITCH (
+			        SELECTEDVALUE ( 'Lugares'[tipo] ),
+			        "País", CALCULATE ( [PIB PPC (país)], TREATAS ( VALUES ( 'Lugares'[chave] ), 'Países'[iso3] ) ),
+			        "UF", _uf
+			    )
+		formatString: #,0
+		displayFolder: Moto ou carro
+		lineageTag: 1bff185e-fc2c-5133-8819-a8ae7f563db4
+
+	/// Países e UFs com razão e renda no recorte
+	measure 'Lugares no gráfico' = COUNTROWS ( FILTER ( VALUES ( 'Lugares'[chave] ), NOT ISBLANK ( [Razão moto/carro] ) && NOT ISBLANK ( [PIB PPC (lugar)] ) ) ) + 0
+		formatString: #,0
+		displayFolder: Moto ou carro
+		lineageTag: ed9574c8-0b4d-5442-af3a-0b668aff86bc
+
+	/// Paíss do gráfico com mais motos que carros
+	measure 'Países com mais motos que carros' = COUNTROWS ( FILTER ( FILTER ( VALUES ( 'Lugares'[chave] ), NOT ISBLANK ( [Razão moto/carro] ) && NOT ISBLANK ( [PIB PPC (lugar)] ) ), [Razão moto/carro] > 1 && CALCULATE ( SELECTEDVALUE ( 'Lugares'[tipo] ) ) = "País" ) ) + 0
+		formatString: #,0
+		displayFolder: Moto ou carro
+		lineageTag: b3d456ee-12af-51e0-a133-5febe9e5263f
+
+	/// UFs do gráfico com mais motos que carros
+	measure 'UFs com mais motos que carros' = COUNTROWS ( FILTER ( FILTER ( VALUES ( 'Lugares'[chave] ), NOT ISBLANK ( [Razão moto/carro] ) && NOT ISBLANK ( [PIB PPC (lugar)] ) ), [Razão moto/carro] > 1 && CALCULATE ( SELECTEDVALUE ( 'Lugares'[tipo] ) ) = "UF" ) ) + 0
+		formatString: #,0
+		displayFolder: Moto ou carro
+		lineageTag: 63c432c1-265f-5a97-bb7d-4eda73ee7be1
+
+	/// Paíss com razão e renda no recorte
+	measure 'Países no gráfico' = COUNTROWS ( FILTER ( FILTER ( VALUES ( 'Lugares'[chave] ), NOT ISBLANK ( [Razão moto/carro] ) && NOT ISBLANK ( [PIB PPC (lugar)] ) ), CALCULATE ( SELECTEDVALUE ( 'Lugares'[tipo] ) ) = "País" ) ) + 0
+		formatString: #,0
+		displayFolder: Moto ou carro
+		lineageTag: 58905c97-ccb4-5c45-a31c-2d9be9165d70
+
+	/// UFs com razão e renda no recorte
+	measure 'UFs no gráfico' = COUNTROWS ( FILTER ( FILTER ( VALUES ( 'Lugares'[chave] ), NOT ISBLANK ( [Razão moto/carro] ) && NOT ISBLANK ( [PIB PPC (lugar)] ) ), CALCULATE ( SELECTEDVALUE ( 'Lugares'[tipo] ) ) = "UF" ) ) + 0
+		formatString: #,0
+		displayFolder: Moto ou carro
+		lineageTag: 8c7f82d8-1d4a-59a3-b729-d03158c928e3
+
+	/// Motos por carro do Brasil no recorte
+	measure 'Razão moto/carro do Brasil' = CALCULATE ( [Razão moto/carro], REMOVEFILTERS ( 'Lugares' ), 'Lugares'[chave] = "BRA" )
+		formatString: 0.00
+		displayFolder: Moto ou carro
+		lineageTag: e84f937b-2eab-59e4-ab92-3934e4db67a5
+
+	/// País ou UF com mais motos por carro no recorte
+	measure 'Lugar com a maior razão' =
+			VAR _t = TOPN ( 1, FILTER ( VALUES ( 'Lugares'[chave] ), NOT ISBLANK ( [Razão moto/carro] ) && NOT ISBLANK ( [PIB PPC (lugar)] ) ), [Razão moto/carro], DESC )
+			RETURN
+			    CALCULATE ( SELECTEDVALUE ( 'Lugares'[Lugar] ), _t )
+		displayFolder: Moto ou carro
+		lineageTag: 4a64adfe-5b91-56f5-b162-60e4fd85b57a
+
+	/// Maior razão moto/carro entre os lugares do gráfico
+	measure 'Maior razão moto/carro' = MAXX ( FILTER ( VALUES ( 'Lugares'[chave] ), NOT ISBLANK ( [Razão moto/carro] ) && NOT ISBLANK ( [PIB PPC (lugar)] ) ), [Razão moto/carro] )
+		formatString: 0.00
+		displayFolder: Moto ou carro
+		lineageTag: b77abe5e-d14c-50be-b348-279e170a7ed9
+
+	/// Motos (motocicleta + motoneta) ÷ frota total, em dezembro do ano do filtro
+	measure 'Participação das motos' =
+			VAR _a = [Ano dos municípios]
+			RETURN
+			    CALCULATE ( DIVIDE ( SUM ( 'Municípios por ano'[motos] ), SUM ( 'Municípios por ano'[total] ) ), 'Municípios por ano'[Ano] = _a )
+		formatString: 0.0%
+		displayFolder: Municípios
+		lineageTag: 7182d4f1-2f92-5261-b253-2f67ea2d9731
+
+	/// PIB municipal corrente ÷ população, em R$ (vários municípios: PIB somado ÷ população somada)
+	measure 'PIB per capita municipal' =
+			VAR _a = [Ano dos municípios]
+			RETURN
+			    CALCULATE ( DIVIDE ( SUMX ( 'Municípios por ano', 'Municípios por ano'[pib_per_capita] * 'Municípios por ano'[populacao] ), SUM ( 'Municípios por ano'[populacao] ) ), 'Municípios por ano'[Ano] = _a )
+		formatString: #,0
+		displayFolder: Municípios
+		lineageTag: d690ebd0-248e-56de-90aa-31349fd5c6ea
+
+	/// Motos por mil habitantes nos municípios do contexto
+	measure 'Motos por mil hab. (municípios)' =
+			VAR _a = [Ano dos municípios]
+			RETURN
+			    CALCULATE ( DIVIDE ( SUM ( 'Municípios por ano'[motos] ), SUM ( 'Municípios por ano'[populacao] ) ) * 1000, 'Municípios por ano'[Ano] = _a )
+		formatString: #,0.0
+		displayFolder: Municípios
+		lineageTag: e71073d6-ba3f-5c9d-926a-32c486222d94
+
+	/// População do IBGE
+	measure 'População (municípios)' =
+			VAR _a = [Ano dos municípios]
+			RETURN
+			    CALCULATE ( SUM ( 'Municípios por ano'[populacao] ), 'Municípios por ano'[Ano] = _a )
+		formatString: #,0
+		displayFolder: Municípios
+		lineageTag: 2d6f5d57-2900-553c-8446-ab1119ef7b4f
+
+	/// Motos em dezembro do ano do filtro
+	measure 'Motos (municípios)' =
+			VAR _a = [Ano dos municípios]
+			RETURN
+			    CALCULATE ( SUM ( 'Municípios por ano'[motos] ), 'Municípios por ano'[Ano] = _a )
+		formatString: #,0
+		displayFolder: Municípios
+		lineageTag: eaabb583-e2db-55be-a101-ccaac756816f
+
+	/// Ano escolhido no filtro; sem um ano só, o último com PIB municipal
+	measure 'Ano dos municípios' =
+			VAR _s = SELECTEDVALUE ( 'Municípios por ano'[Ano] )
+			RETURN
+			    IF (
+			        ISBLANK ( _s ),
+			        CALCULATE (
+			            MAX ( 'Municípios por ano'[Ano] ),
+			            REMOVEFILTERS ( 'Municípios por ano'[Ano] ),
+			            NOT ISBLANK ( 'Municípios por ano'[pib_per_capita] )
+			        ),
+			        _s
+			    )
+		formatString: 0
+		displayFolder: Municípios
+		lineageTag: 2295d17f-e8d7-501e-9895-b94db7e5924c
+
+	/// Municípios com frota no ano e no filtro
+	measure 'Municípios no mapa' = COUNTROWS ( FILTER ( VALUES ( 'Municípios'[codigo_ibge] ), NOT ISBLANK ( [Participação das motos] ) ) ) + 0
+		formatString: #,0
+		displayFolder: Municípios
+		lineageTag: 834239c8-9ed9-58fa-b4c4-fd0982d66089
+
+	/// Municípios com frota e PIB per capita no ano e no filtro (o PIB municipal vai até 2023)
+	measure 'Municípios com PIB' = COUNTROWS ( FILTER ( VALUES ( 'Municípios'[codigo_ibge] ), NOT ISBLANK ( [Participação das motos] ) && NOT ISBLANK ( [PIB per capita municipal] ) ) ) + 0
+		formatString: #,0
+		displayFolder: Municípios
+		lineageTag: b6fdda43-2358-5535-abf1-366df38ad497
+
+	/// Percentil 20 do PIB per capita entre os municípios do filtro
+	measure 'PIB per capita no limite do quinto mais pobre' = PERCENTILEX.INC ( FILTER ( VALUES ( 'Municípios'[codigo_ibge] ), NOT ISBLANK ( [Participação das motos] ) && NOT ISBLANK ( [PIB per capita municipal] ) ), [PIB per capita municipal], 0.2 )
+		formatString: #,0
+		displayFolder: Municípios
+		lineageTag: e6760dc2-68f4-5b03-a48a-16825a55bb32
+
+	/// Percentil 80 do PIB per capita entre os municípios do filtro
+	measure 'PIB per capita no limite do quinto mais rico' = PERCENTILEX.INC ( FILTER ( VALUES ( 'Municípios'[codigo_ibge] ), NOT ISBLANK ( [Participação das motos] ) && NOT ISBLANK ( [PIB per capita municipal] ) ), [PIB per capita municipal], 0.8 )
+		formatString: #,0
+		displayFolder: Municípios
+		lineageTag: 266553f0-f84b-5a49-b1dd-079e5b46e5e8
+
+	/// Mediana da participação das motos nos 20 % de municípios de menor PIB per capita do filtro
+	measure 'Participação mediana no quinto mais pobre' =
+			VAR _l = [PIB per capita no limite do quinto mais pobre]
+			RETURN
+			    MEDIANX ( FILTER ( FILTER ( VALUES ( 'Municípios'[codigo_ibge] ), NOT ISBLANK ( [Participação das motos] ) && NOT ISBLANK ( [PIB per capita municipal] ) ), [PIB per capita municipal] <= _l ), [Participação das motos] )
+		formatString: 0.0%
+		displayFolder: Municípios
+		lineageTag: dc9e0f59-e25e-5dbe-8bdf-50932de06871
+
+	/// Mediana da participação das motos nos 20 % de municípios de maior PIB per capita do filtro
+	measure 'Participação mediana no quinto mais rico' =
+			VAR _l = [PIB per capita no limite do quinto mais rico]
+			RETURN
+			    MEDIANX ( FILTER ( FILTER ( VALUES ( 'Municípios'[codigo_ibge] ), NOT ISBLANK ( [Participação das motos] ) && NOT ISBLANK ( [PIB per capita municipal] ) ), [PIB per capita municipal] >= _l ), [Participação das motos] )
+		formatString: 0.0%
+		displayFolder: Municípios
+		lineageTag: 58dd8e89-1873-5579-be2a-9721d8326c8f
+
+	/// Mediana da participação das motos entre os municípios do filtro
+	measure 'Participação mediana dos municípios' = MEDIANX ( FILTER ( VALUES ( 'Municípios'[codigo_ibge] ), NOT ISBLANK ( [Participação das motos] ) ), [Participação das motos] )
+		formatString: 0.0%
+		displayFolder: Municípios
+		lineageTag: 5e186ea3-4a78-5ef1-8c75-78e1460ce4a8
+
+	/// Spearman entre participação das motos e PIB per capita nos municípios do filtro (empates com o mesmo posto, sem a média dos postos)
+	measure 'Correlação de postos no filtro' =
+			VAR _t = ADDCOLUMNS ( FILTER ( VALUES ( 'Municípios'[codigo_ibge] ), NOT ISBLANK ( [Participação das motos] ) && NOT ISBLANK ( [PIB per capita municipal] ) ), "@x", [PIB per capita municipal], "@y", [Participação das motos] )
+			VAR _r =
+			    ADDCOLUMNS (
+			        _t,
+			        "@rx", RANKX ( _t, [@x],, ASC ),
+			        "@ry", RANKX ( _t, [@y],, ASC )
+			    )
+			VAR _n = COUNTROWS ( _r )
+			VAR _mx = AVERAGEX ( _r, [@rx] )
+			VAR _my = AVERAGEX ( _r, [@ry] )
+			VAR _sxy = SUMX ( _r, ( [@rx] - _mx ) * ( [@ry] - _my ) )
+			VAR _sxx = SUMX ( _r, ( [@rx] - _mx ) ^ 2 )
+			VAR _syy = SUMX ( _r, ( [@ry] - _my ) ^ 2 )
+			RETURN
+			    IF ( _n >= 10, DIVIDE ( _sxy, SQRT ( _sxx * _syy ) ) )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Municípios
+		lineageTag: a5dcf197-1bc9-58a9-a64d-9bc7598ac1ce
+
+	/// Município escolhido no filtro da página
+	measure 'Município em foco' = SELECTEDVALUE ( 'Municípios'[Município (UF)], "vários municípios" )
+		displayFolder: Recife em foco
+		lineageTag: ea7f5f5e-4a46-5935-8811-53184c45abff
+
+	/// UF do município escolhido
+	measure 'UF em foco' = SELECTEDVALUE ( 'Municípios'[UF] )
+		displayFolder: Recife em foco
+		lineageTag: 2fb0ae3e-bd98-5ace-9c08-f5036aabd558
+
+	/// Primeiro mês da série (jan/2013)
+	measure 'Primeiro mês' = CALCULATE ( MIN ( 'Meses'[Mês] ), REMOVEFILTERS ( 'Meses' ) )
+		formatString: mmm/yyyy
+		displayFolder: Recife em foco
+		lineageTag: 26bb0c10-c990-5275-9ddd-0acf576da399
+
+	/// Último mês publicado pela Senatran
+	measure 'Último mês' = CALCULATE ( MAX ( 'Meses'[Mês] ), REMOVEFILTERS ( 'Meses' ) )
+		formatString: mmm/yyyy
+		displayFolder: Recife em foco
+		lineageTag: b1e92b21-7a35-57f9-a3ef-95fe44f5c3c6
+
+	/// Motos no município no mês do contexto (Senatran)
+	measure 'Motos no município' = SUM ( 'Frota mensal'[motos] )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 6d069d4d-ec2a-51c3-bf1d-ecaaf4fd95ec
+
+	/// Motos no município em jan/2013
+	measure 'Motos no município no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Motos no município], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: ad52dd7f-844f-5dd4-8031-b731e64e2ac7
+
+	/// Motos no município no último mês publicado
+	measure 'Motos no município no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Motos no município], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: fc60399c-5786-571d-b369-04e684a9f33b
+
+	/// Motos no município no mês, com jan/2013 = 100
+	measure 'Índice de motos no município' = DIVIDE ( [Motos no município], [Motos no município no primeiro mês] ) * 100
+		formatString: #,0.0
+		displayFolder: Recife em foco
+		lineageTag: 46f6188d-d32c-5998-bcc1-d98e97bf147f
+
+	/// Variação de motos no município de jan/2013 ao último mês
+	measure 'Crescimento de motos no município' = DIVIDE ( [Motos no município no último mês], [Motos no município no primeiro mês] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: Recife em foco
+		lineageTag: 220d1e86-aeb9-5fc3-93bf-442e4ef2c1e8
+
+	/// Motos na UF no mês do contexto (Senatran)
+	measure 'Motos na UF' =
+			VAR _uf = [UF em foco]
+			RETURN
+			    CALCULATE (
+			        SUM ( 'Frota mensal'[motos] ),
+			        REMOVEFILTERS ( 'Municípios' ),
+			        'Frota mensal'[uf] = _uf
+			    )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: c4855675-1553-56de-8dda-cc6768fc8833
+
+	/// Motos na UF em jan/2013
+	measure 'Motos na UF no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Motos na UF], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 5150c675-1f08-5c0c-86ae-3ccc8155c4a0
+
+	/// Motos na UF no último mês publicado
+	measure 'Motos na UF no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Motos na UF], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 8b51b334-a1b1-5d17-9241-9c6474f0ff86
+
+	/// Motos na UF no mês, com jan/2013 = 100
+	measure 'Índice de motos na UF' = DIVIDE ( [Motos na UF], [Motos na UF no primeiro mês] ) * 100
+		formatString: #,0.0
+		displayFolder: Recife em foco
+		lineageTag: 11e87651-fc4b-5c04-a93f-97f980109235
+
+	/// Variação de motos na UF de jan/2013 ao último mês
+	measure 'Crescimento de motos na UF' = DIVIDE ( [Motos na UF no último mês], [Motos na UF no primeiro mês] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: Recife em foco
+		lineageTag: 9d076635-ccd0-5098-8a34-df1ff2128287
+
+	/// Motos no Brasil no mês do contexto (Senatran)
+	measure 'Motos no Brasil' = CALCULATE ( SUM ( 'Frota mensal'[motos] ), REMOVEFILTERS ( 'Municípios' ) )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: d49fcb32-57d4-5e0c-92ff-f5cff586fb60
+
+	/// Motos no Brasil em jan/2013
+	measure 'Motos no Brasil no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Motos no Brasil], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 99e9aa89-269d-5812-aa8c-05b033296e3d
+
+	/// Motos no Brasil no último mês publicado
+	measure 'Motos no Brasil no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Motos no Brasil], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: f9aae1ff-454a-501f-9b61-7e0dafca4211
+
+	/// Motos no Brasil no mês, com jan/2013 = 100
+	measure 'Índice de motos no Brasil' = DIVIDE ( [Motos no Brasil], [Motos no Brasil no primeiro mês] ) * 100
+		formatString: #,0.0
+		displayFolder: Recife em foco
+		lineageTag: 7673d95a-b48a-516f-ac34-e636c90d107a
+
+	/// Variação de motos no Brasil de jan/2013 ao último mês
+	measure 'Crescimento de motos no Brasil' = DIVIDE ( [Motos no Brasil no último mês], [Motos no Brasil no primeiro mês] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: Recife em foco
+		lineageTag: d8ff0cbe-aa05-5314-aecb-903c378fb262
+
+	/// Automóveis no município no mês do contexto (Senatran)
+	measure 'Automóveis no município' = SUM ( 'Frota mensal'[automoveis] )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 8ebc6a6c-268c-5590-80ac-b8cf0a9b000e
+
+	/// Automóveis no município em jan/2013
+	measure 'Automóveis no município no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Automóveis no município], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 9ad746c8-5ff2-56e5-90a2-29e781b93c95
+
+	/// Automóveis no município no último mês publicado
+	measure 'Automóveis no município no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Automóveis no município], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: eea6fa9b-4c19-57bd-b4a6-de536b190d5c
+
+	/// Automóveis no município no mês, com jan/2013 = 100
+	measure 'Índice de automóveis no município' = DIVIDE ( [Automóveis no município], [Automóveis no município no primeiro mês] ) * 100
+		formatString: #,0.0
+		displayFolder: Recife em foco
+		lineageTag: 3410a98f-871b-5dcd-9484-c8f6ef4ef028
+
+	/// Variação de automóveis no município de jan/2013 ao último mês
+	measure 'Crescimento de automóveis no município' = DIVIDE ( [Automóveis no município no último mês], [Automóveis no município no primeiro mês] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: Recife em foco
+		lineageTag: f76a124d-81df-5c6c-b67c-e01889aaedc4
+
+	/// Automóveis na UF no mês do contexto (Senatran)
+	measure 'Automóveis na UF' =
+			VAR _uf = [UF em foco]
+			RETURN
+			    CALCULATE (
+			        SUM ( 'Frota mensal'[automoveis] ),
+			        REMOVEFILTERS ( 'Municípios' ),
+			        'Frota mensal'[uf] = _uf
+			    )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 7243025f-767e-5b80-9de0-4d722bce2946
+
+	/// Automóveis na UF em jan/2013
+	measure 'Automóveis na UF no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Automóveis na UF], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: c2f8b0b0-3b63-5b8f-ab35-d231e2cd2c23
+
+	/// Automóveis na UF no último mês publicado
+	measure 'Automóveis na UF no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Automóveis na UF], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: b0196a41-f357-585e-84e8-d6fa61099280
+
+	/// Automóveis na UF no mês, com jan/2013 = 100
+	measure 'Índice de automóveis na UF' = DIVIDE ( [Automóveis na UF], [Automóveis na UF no primeiro mês] ) * 100
+		formatString: #,0.0
+		displayFolder: Recife em foco
+		lineageTag: 63d48772-4ac0-5e9d-93f2-4f3ea69bb27d
+
+	/// Variação de automóveis na UF de jan/2013 ao último mês
+	measure 'Crescimento de automóveis na UF' = DIVIDE ( [Automóveis na UF no último mês], [Automóveis na UF no primeiro mês] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: Recife em foco
+		lineageTag: 967506de-e3e8-58e9-9332-56575cbf4465
+
+	/// Automóveis no Brasil no mês do contexto (Senatran)
+	measure 'Automóveis no Brasil' = CALCULATE ( SUM ( 'Frota mensal'[automoveis] ), REMOVEFILTERS ( 'Municípios' ) )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 9e7552de-1095-5093-afb1-63d63d177eb4
+
+	/// Automóveis no Brasil em jan/2013
+	measure 'Automóveis no Brasil no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Automóveis no Brasil], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 35d0f6f0-596b-5a3f-b0e3-f33a36ee8cce
+
+	/// Automóveis no Brasil no último mês publicado
+	measure 'Automóveis no Brasil no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Automóveis no Brasil], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: b5940622-3dad-57c0-b78e-bf1ac74b48e0
+
+	/// Automóveis no Brasil no mês, com jan/2013 = 100
+	measure 'Índice de automóveis no Brasil' = DIVIDE ( [Automóveis no Brasil], [Automóveis no Brasil no primeiro mês] ) * 100
+		formatString: #,0.0
+		displayFolder: Recife em foco
+		lineageTag: 3d00e4ae-e1be-50e9-8a99-8bf6ace8b977
+
+	/// Variação de automóveis no Brasil de jan/2013 ao último mês
+	measure 'Crescimento de automóveis no Brasil' = DIVIDE ( [Automóveis no Brasil no último mês], [Automóveis no Brasil no primeiro mês] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: Recife em foco
+		lineageTag: 4061f5d5-9eaf-52d6-9b3e-ab75da6d4592
+
+	/// Ciclomotores no município no mês do contexto (Senatran)
+	measure 'Ciclomotores no município' = SUM ( 'Frota mensal'[ciclomotor] )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 3015261b-5324-5e5c-a2f3-09bdaac567ce
+
+	/// Ciclomotores no município em jan/2013
+	measure 'Ciclomotores no município no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Ciclomotores no município], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 98584dcb-9063-5528-9946-a5991dd17b5b
+
+	/// Ciclomotores no município no último mês publicado
+	measure 'Ciclomotores no município no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Ciclomotores no município], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: a055a381-9130-5181-a161-b68516d73d30
+
+	/// Ciclomotores na UF no mês do contexto (Senatran)
+	measure 'Ciclomotores na UF' =
+			VAR _uf = [UF em foco]
+			RETURN
+			    CALCULATE (
+			        SUM ( 'Frota mensal'[ciclomotor] ),
+			        REMOVEFILTERS ( 'Municípios' ),
+			        'Frota mensal'[uf] = _uf
+			    )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: d73c1b0b-769a-5ca3-a34d-d0f539396b82
+
+	/// Ciclomotores na UF em jan/2013
+	measure 'Ciclomotores na UF no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Ciclomotores na UF], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: e6564e38-a04f-5f4d-bcb7-a580d61d42bf
+
+	/// Ciclomotores na UF no último mês publicado
+	measure 'Ciclomotores na UF no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Ciclomotores na UF], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: d5a1682a-efba-5cdd-9010-626950f1a42b
+
+	/// Ciclomotores no Brasil no mês do contexto (Senatran)
+	measure 'Ciclomotores no Brasil' = CALCULATE ( SUM ( 'Frota mensal'[ciclomotor] ), REMOVEFILTERS ( 'Municípios' ) )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 543d6d10-9145-50e4-a342-450aa5fe872c
+
+	/// Ciclomotores no Brasil em jan/2013
+	measure 'Ciclomotores no Brasil no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Ciclomotores no Brasil], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 139ad4fc-4d61-52ae-b0d4-4b18711ee437
+
+	/// Ciclomotores no Brasil no último mês publicado
+	measure 'Ciclomotores no Brasil no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Ciclomotores no Brasil], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 2c2e8f71-04b2-5b6e-847e-4639dc8ad2b2
+
+	/// Frota no município no mês do contexto (Senatran)
+	measure 'Frota no município' = SUM ( 'Frota mensal'[total] )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: ae72b313-3711-5c70-81ac-a80e913665b6
+
+	/// Frota no município em jan/2013
+	measure 'Frota no município no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Frota no município], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 620c1d00-ff0f-5e88-9afa-e4b0f84a32cd
+
+	/// Frota no município no último mês publicado
+	measure 'Frota no município no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Frota no município], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: c6e6fe58-5739-5dd1-b1cc-908d3d356084
+
+	/// Frota na UF no mês do contexto (Senatran)
+	measure 'Frota na UF' =
+			VAR _uf = [UF em foco]
+			RETURN
+			    CALCULATE (
+			        SUM ( 'Frota mensal'[total] ),
+			        REMOVEFILTERS ( 'Municípios' ),
+			        'Frota mensal'[uf] = _uf
+			    )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 9deb361a-e19b-58ad-bbe1-4950ba6244df
+
+	/// Frota na UF em jan/2013
+	measure 'Frota na UF no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Frota na UF], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: b1bc6a8f-5e25-534f-81ec-ffbed93dba90
+
+	/// Frota na UF no último mês publicado
+	measure 'Frota na UF no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Frota na UF], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: fff0a53a-143a-56ec-b7dc-d0f7c2da3d32
+
+	/// Frota no Brasil no mês do contexto (Senatran)
+	measure 'Frota no Brasil' = CALCULATE ( SUM ( 'Frota mensal'[total] ), REMOVEFILTERS ( 'Municípios' ) )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 82548e40-3082-5f52-956e-7d1445a2cd36
+
+	/// Frota no Brasil em jan/2013
+	measure 'Frota no Brasil no primeiro mês' =
+			VAR _m = [Primeiro mês]
+			RETURN
+			    CALCULATE ( [Frota no Brasil], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: e9ff29f1-b197-5bce-b81d-985acca9ae46
+
+	/// Frota no Brasil no último mês publicado
+	measure 'Frota no Brasil no último mês' =
+			VAR _m = [Último mês]
+			RETURN
+			    CALCULATE ( [Frota no Brasil], 'Meses'[Mês] = _m )
+		formatString: #,0
+		displayFolder: Recife em foco
+		lineageTag: 416527e9-305f-5a2b-8a96-36a510864064
+
+	/// Motos ÷ frota total no município no mês do contexto
+	measure 'Participação das motos no município' = DIVIDE ( [Motos no município], [Frota no município] )
+		formatString: 0.0%
+		displayFolder: Recife em foco
+		lineageTag: 4ff216fe-36a8-54c1-8ded-863bc4ed8311
+
+	/// Motos ÷ frota total no município no último mês
+	measure 'Participação das motos no município no último mês' = DIVIDE ( [Motos no município no último mês], [Frota no município no último mês] )
+		formatString: 0.0%
+		displayFolder: Recife em foco
+		lineageTag: ac138412-c0cb-531c-8b94-4a52a7cad2b1
+
+	/// Motos ÷ frota total no município em jan/2013
+	measure 'Participação das motos no município no primeiro mês' = DIVIDE ( [Motos no município no primeiro mês], [Frota no município no primeiro mês] )
+		formatString: 0.0%
+		displayFolder: Recife em foco
+		lineageTag: 45846752-c115-5abc-aaa6-00e95c1a1126
+
+	/// Motos ÷ frota total na UF no mês do contexto
+	measure 'Participação das motos na UF' = DIVIDE ( [Motos na UF], [Frota na UF] )
+		formatString: 0.0%
+		displayFolder: Recife em foco
+		lineageTag: 1b40cea2-29b5-5c26-b095-0343060eb0bd
+
+	/// Motos ÷ frota total na UF no último mês
+	measure 'Participação das motos na UF no último mês' = DIVIDE ( [Motos na UF no último mês], [Frota na UF no último mês] )
+		formatString: 0.0%
+		displayFolder: Recife em foco
+		lineageTag: dde60ad2-d7ca-51d1-b05f-2b9735c2476f
+
+	/// Motos ÷ frota total na UF em jan/2013
+	measure 'Participação das motos na UF no primeiro mês' = DIVIDE ( [Motos na UF no primeiro mês], [Frota na UF no primeiro mês] )
+		formatString: 0.0%
+		displayFolder: Recife em foco
+		lineageTag: 9164decd-105c-5abc-933e-ab16ce0158f1
+
+	/// Motos ÷ frota total no Brasil no mês do contexto
+	measure 'Participação das motos no Brasil' = DIVIDE ( [Motos no Brasil], [Frota no Brasil] )
+		formatString: 0.0%
+		displayFolder: Recife em foco
+		lineageTag: 25c3fbf3-8e28-5676-af41-3767b78d8187
+
+	/// Motos ÷ frota total no Brasil no último mês
+	measure 'Participação das motos no Brasil no último mês' = DIVIDE ( [Motos no Brasil no último mês], [Frota no Brasil no último mês] )
+		formatString: 0.0%
+		displayFolder: Recife em foco
+		lineageTag: 8ed13c27-20e7-5650-a5ec-e8144003ee98
+
+	/// Motos ÷ frota total no Brasil em jan/2013
+	measure 'Participação das motos no Brasil no primeiro mês' = DIVIDE ( [Motos no Brasil no primeiro mês], [Frota no Brasil no primeiro mês] )
+		formatString: 0.0%
+		displayFolder: Recife em foco
+		lineageTag: 9bd0a639-e141-5354-b629-a122ab906912
+
+	/// Motos por automóvel no município, no último mês
+	measure 'Motos por automóvel no município no último mês' = DIVIDE ( [Motos no município no último mês], [Automóveis no município no último mês] )
+		formatString: 0.00
+		displayFolder: Recife em foco
+		lineageTag: 81a9884f-5636-5f4c-b9ff-ac7babb9d392
+
+	/// Estimativa do teste H1 do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H1' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Motos vs PIB per capita (países, média 2015-2019)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 69234228-e82b-5917-9146-2a7b0437d8df
+
+	/// IC inferior do teste H1 do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H1' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Motos vs PIB per capita (países, média 2015-2019)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: cda209c4-3c0e-5ae1-853b-72772ad8f62d
+
+	/// IC superior do teste H1 do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H1' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Motos vs PIB per capita (países, média 2015-2019)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 6a667732-c634-546b-8a46-22434a12225a
+
+	/// p do teste H1 do pré-registro (fixo, não muda com filtros)
+	measure 'p do H1' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Motos vs PIB per capita (países, média 2015-2019)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 5272d618-4dd6-54b1-82c1-ab1e5e28ade3
+
+	/// n do teste H1 do pré-registro (fixo, não muda com filtros)
+	measure 'n do H1' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Motos vs PIB per capita (países, média 2015-2019)" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: 6409e20a-b895-5324-857a-9786c62c396a
+
+	/// Estimativa do teste H1_spearman do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H1_spearman' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman entre motos_media e pib_media (mesma amostra)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 2a8f9d65-c326-5eee-8f05-9a5503799c24
+
+	/// IC inferior do teste H1_spearman do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H1_spearman' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman entre motos_media e pib_media (mesma amostra)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: b0f363a5-23cf-5b05-92ab-2771a2ca72bb
+
+	/// IC superior do teste H1_spearman do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H1_spearman' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman entre motos_media e pib_media (mesma amostra)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 11a37751-7ee3-5b39-9d2e-e9f0250ccf3d
+
+	/// p do teste H1_spearman do pré-registro (fixo, não muda com filtros)
+	measure 'p do H1_spearman' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman entre motos_media e pib_media (mesma amostra)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 2f720155-3651-5599-8859-41c126953947
+
+	/// n do teste H1_spearman do pré-registro (fixo, não muda com filtros)
+	measure 'n do H1_spearman' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman entre motos_media e pib_media (mesma amostra)" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: a22f84c0-e8ea-5174-bd7b-93af335e2bcd
+
+	/// Estimativa do teste H1_sem_quebra do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H1_sem_quebra' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem países com quebra de série (status_motos = B em 2015-2019)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 1c29daef-7bdf-5638-b2ef-cf4d4314c697
+
+	/// IC inferior do teste H1_sem_quebra do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H1_sem_quebra' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem países com quebra de série (status_motos = B em 2015-2019)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 23d720d9-d52c-5e84-8ef3-445937b211db
+
+	/// IC superior do teste H1_sem_quebra do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H1_sem_quebra' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem países com quebra de série (status_motos = B em 2015-2019)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 5feadf62-9e1c-573c-aa2d-8f86c7013dce
+
+	/// p do teste H1_sem_quebra do pré-registro (fixo, não muda com filtros)
+	measure 'p do H1_sem_quebra' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem países com quebra de série (status_motos = B em 2015-2019)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 0c5965d6-4f46-5ebd-94b6-e1144d05ffc2
+
+	/// n do teste H1_sem_quebra do pré-registro (fixo, não muda com filtros)
+	measure 'n do H1_sem_quebra' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem países com quebra de série (status_motos = B em 2015-2019)" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: 4ea6c065-b2d6-5d90-b092-f6d0197f8eb8
+
+	/// Estimativa do teste H1_painel do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H1_painel' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Painel 1994-2024, efeitos país e ano, erro agrupado por país" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 30c35aab-d845-5f38-8436-bf3541535abb
+
+	/// IC inferior do teste H1_painel do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H1_painel' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Painel 1994-2024, efeitos país e ano, erro agrupado por país" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 1a257574-2c58-5dc8-831b-2161375cf5ba
+
+	/// IC superior do teste H1_painel do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H1_painel' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Painel 1994-2024, efeitos país e ano, erro agrupado por país" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: f351d3c7-3433-52fe-80d3-b6c6f5578afd
+
+	/// p do teste H1_painel do pré-registro (fixo, não muda com filtros)
+	measure 'p do H1_painel' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Painel 1994-2024, efeitos país e ano, erro agrupado por país" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 57a3af09-903f-54ab-997c-7c7900575fbd
+
+	/// n do teste H1_painel do pré-registro (fixo, não muda com filtros)
+	measure 'n do H1_painel' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Painel 1994-2024, efeitos país e ano, erro agrupado por país" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: b97ada5d-c484-51b1-9d19-eef8e61e62fb
+
+	/// Estimativa do teste H1_quadratico do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H1_quadratico' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Termo quadrático de ln(PIB per capita)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 6e7d95bc-a8c0-5e5f-922a-a709adb5d74a
+
+	/// IC inferior do teste H1_quadratico do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H1_quadratico' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Termo quadrático de ln(PIB per capita)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 8d868cb9-0ca5-5440-9429-150ef283b2ce
+
+	/// IC superior do teste H1_quadratico do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H1_quadratico' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Termo quadrático de ln(PIB per capita)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 54c69e8c-51c9-56e2-9b7c-005040fc9b5f
+
+	/// p do teste H1_quadratico do pré-registro (fixo, não muda com filtros)
+	measure 'p do H1_quadratico' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Termo quadrático de ln(PIB per capita)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 11088c32-9b52-5140-b0a3-6949566e4c02
+
+	/// n do teste H1_quadratico do pré-registro (fixo, não muda com filtros)
+	measure 'n do H1_quadratico' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Termo quadrático de ln(PIB per capita)" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: b1901b0f-e3ce-5bff-937b-27085b2e4232
+
+	/// Estimativa do teste H1_razao do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H1_razao' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "ln(motos_media / carros_media) contra ln(pib_media)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 3e293d36-06fb-5279-abe5-1dcd2b9afeeb
+
+	/// IC inferior do teste H1_razao do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H1_razao' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "ln(motos_media / carros_media) contra ln(pib_media)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 1e2a91d6-a0a2-5047-9809-dda48e34f2d9
+
+	/// IC superior do teste H1_razao do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H1_razao' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "ln(motos_media / carros_media) contra ln(pib_media)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 17066c77-0058-5eff-a8ff-9b887369049f
+
+	/// p do teste H1_razao do pré-registro (fixo, não muda com filtros)
+	measure 'p do H1_razao' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "ln(motos_media / carros_media) contra ln(pib_media)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 78e9f07a-f93a-5758-8c3e-ea8b56594775
+
+	/// n do teste H1_razao do pré-registro (fixo, não muda com filtros)
+	measure 'n do H1_razao' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "ln(motos_media / carros_media) contra ln(pib_media)" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: 0dd430f0-5209-577a-b0ee-7523228fa099
+
+	/// Estimativa do teste H1_controles do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H1_controles' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Principal com urbanização e ln(densidade) como controles" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 3b101d94-83ee-51d2-82c7-f1539f1fbabe
+
+	/// IC inferior do teste H1_controles do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H1_controles' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Principal com urbanização e ln(densidade) como controles" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: dc0449ba-7863-5041-8bf9-88aa5723bdcd
+
+	/// IC superior do teste H1_controles do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H1_controles' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Principal com urbanização e ln(densidade) como controles" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: dd006399-5df3-5729-897e-24460d986c8e
+
+	/// p do teste H1_controles do pré-registro (fixo, não muda com filtros)
+	measure 'p do H1_controles' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Principal com urbanização e ln(densidade) como controles" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: f146fe7d-aa2d-5dad-8edb-f1ac9154cce7
+
+	/// n do teste H1_controles do pré-registro (fixo, não muda com filtros)
+	measure 'n do H1_controles' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Principal com urbanização e ln(densidade) como controles" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: fa680305-81cd-5f5e-b6ae-9db5db7ff250
+
+	/// Estimativa do teste H2 do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H2' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman participação motos vs PIB per capita (municípios 2022)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 4e133167-e9c9-5773-97cb-9b341adaa601
+
+	/// IC inferior do teste H2 do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H2' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman participação motos vs PIB per capita (municípios 2022)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 6e0ae6a8-30f7-567e-85f9-2f26c647ea89
+
+	/// IC superior do teste H2 do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H2' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman participação motos vs PIB per capita (municípios 2022)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: e1c812d0-4558-5b63-996a-3248e6353cad
+
+	/// p do teste H2 do pré-registro (fixo, não muda com filtros)
+	measure 'p do H2' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman participação motos vs PIB per capita (municípios 2022)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 3a3f24d5-00b1-58fe-b55e-a7413b5ef82f
+
+	/// n do teste H2 do pré-registro (fixo, não muda com filtros)
+	measure 'n do H2' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman participação motos vs PIB per capita (municípios 2022)" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: 36577fa3-58ff-5d97-bc3b-8a7a56f79df9
+
+	/// Estimativa do teste H2_uf do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H2_uf' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Participação vs ln(PIB per capita) com dummies de UF" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 030a2ce6-75b3-5e51-9965-9d79433626d6
+
+	/// IC inferior do teste H2_uf do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H2_uf' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Participação vs ln(PIB per capita) com dummies de UF" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: b7237430-16d8-5ad9-94ef-cafdff1a803e
+
+	/// IC superior do teste H2_uf do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H2_uf' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Participação vs ln(PIB per capita) com dummies de UF" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 846f06a0-0998-5245-aa54-8473f424e08a
+
+	/// p do teste H2_uf do pré-registro (fixo, não muda com filtros)
+	measure 'p do H2_uf' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Participação vs ln(PIB per capita) com dummies de UF" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 762a61f1-3425-554d-8ac2-45ac3b21d74b
+
+	/// n do teste H2_uf do pré-registro (fixo, não muda com filtros)
+	measure 'n do H2_uf' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Participação vs ln(PIB per capita) com dummies de UF" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: 2fb7dcc2-e33d-50ce-b206-41f41eb26687
+
+	/// Estimativa do teste H2_sem_extremos do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H2_sem_extremos' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem o 1% menor e o 1% maior PIB per capita municipal" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 9e72c8b4-0eb7-5cf1-b755-18968efe4d57
+
+	/// IC inferior do teste H2_sem_extremos do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H2_sem_extremos' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem o 1% menor e o 1% maior PIB per capita municipal" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 37cd3bcc-5b67-5729-acf1-bf1fb70cc606
+
+	/// IC superior do teste H2_sem_extremos do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H2_sem_extremos' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem o 1% menor e o 1% maior PIB per capita municipal" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 78b861e2-cda5-5689-8e26-1d9c31799ea3
+
+	/// p do teste H2_sem_extremos do pré-registro (fixo, não muda com filtros)
+	measure 'p do H2_sem_extremos' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem o 1% menor e o 1% maior PIB per capita municipal" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 560098e0-d324-5647-84a8-d5f6012c4977
+
+	/// n do teste H2_sem_extremos do pré-registro (fixo, não muda com filtros)
+	measure 'n do H2_sem_extremos' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Sem o 1% menor e o 1% maior PIB per capita municipal" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: f976fee7-eb34-538e-ad29-f7cee46ca5f7
+
+	/// Estimativa do teste H2_motos_por_mil do pré-registro (fixo, não muda com filtros)
+	measure 'Estimativa do H2_motos_por_mil' = CALCULATE ( MAX ( 'Testes'[valor] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman motos_por_mil vs PIB per capita (bootstrap igual)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: dc3e5084-71cb-5c74-83bf-fa076b0cb028
+
+	/// IC inferior do teste H2_motos_por_mil do pré-registro (fixo, não muda com filtros)
+	measure 'IC inferior do H2_motos_por_mil' = CALCULATE ( MAX ( 'Testes'[ic_inf] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman motos_por_mil vs PIB per capita (bootstrap igual)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 5a3d0ed0-5dae-56d3-b794-b42f56fbf41f
+
+	/// IC superior do teste H2_motos_por_mil do pré-registro (fixo, não muda com filtros)
+	measure 'IC superior do H2_motos_por_mil' = CALCULATE ( MAX ( 'Testes'[ic_sup] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman motos_por_mil vs PIB per capita (bootstrap igual)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 09ae2369-8d69-5a40-90a6-ec08fb748f58
+
+	/// p do teste H2_motos_por_mil do pré-registro (fixo, não muda com filtros)
+	measure 'p do H2_motos_por_mil' = CALCULATE ( MAX ( 'Testes'[p] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman motos_por_mil vs PIB per capita (bootstrap igual)" )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 4525f279-5e84-5cd0-ae88-5d3e7d7de2b5
+
+	/// n do teste H2_motos_por_mil do pré-registro (fixo, não muda com filtros)
+	measure 'n do H2_motos_por_mil' = CALCULATE ( MAX ( 'Testes'[n] ), REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Testes'[teste] = "Spearman motos_por_mil vs PIB per capita (bootstrap igual)" )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: c2e761d0-9de2-594c-8da4-7f882eee02c3
+
+	/// a da reta do H1, ln(motos) = a + b ln(PIB PPC), tirado dos pontos da curva ajustada
+	measure 'Intercepto do H1' =
+			VAR _b = [Estimativa do H1]
+			RETURN
+			    AVERAGEX ( 'Curva do H1', LN ( MAX ( 'Curva do H1'[motos_prevista], 0.000001 ) ) - _b * LN ( MAX ( 'Curva do H1'[pib_ppc], 0.000001 ) ) )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: c33a2729-b180-5c62-a04f-bf2a11e0aa9a
+
+	/// Estimativa do teste no contexto
+	measure 'Estimativa do teste' = MAX ( 'Testes'[valor] )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 9c4440be-4866-517a-adc9-a3402984cd86
+
+	/// IC inferior do teste no contexto
+	measure 'IC inferior do teste' = MAX ( 'Testes'[ic_inf] )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 718b2316-6191-5736-b8b4-73dcc53d61b0
+
+	/// IC superior do teste no contexto
+	measure 'IC superior do teste' = MAX ( 'Testes'[ic_sup] )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 985d998f-3794-54e7-9c5a-2266d077b1de
+
+	/// p do teste no contexto
+	measure 'p do teste' = MAX ( 'Testes'[p] )
+		formatString: 0.000
+		displayFolder: Testes
+		lineageTag: 1f3f89ce-7fa4-52fb-8bb3-f1989bbb0605
+
+	/// n do teste no contexto
+	measure 'n do teste' = MAX ( 'Testes'[n] )
+		formatString: #,0
+		displayFolder: Testes
+		lineageTag: 5754eca0-5cef-50e0-b459-5d5889b542c3
+
+	/// b ou rho
+	measure 'Estatística do teste' = SELECTEDVALUE ( 'Testes'[estatistica] )
+		displayFolder: Testes
+		lineageTag: b71298b1-5e51-5fa0-84b5-ebc872407e7a
+
+	/// Principal, robustez ou exploratório
+	measure 'Grupo do teste' = SWITCH ( SELECTEDVALUE ( 'Testes'[rotulo] ), "principal", "Principal", "robustez", "Robustez", "Exploratório" )
+		displayFolder: Testes
+		lineageTag: 00edf801-25b5-5ecf-87b2-a43830cc488f
+
+	/// H1 ou H2
+	measure 'Hipótese do teste' = SELECTEDVALUE ( 'Testes'[hipotese] )
+		displayFolder: Testes
+		lineageTag: f42b9fbc-b25e-5749-80f0-6cd3eaa33c15
+
+	/// Se o teste confirma o sinal esperado no pré-registro
+	measure 'Resultado do teste' =
+			VAR _c = SELECTEDVALUE ( 'Testes'[confirma] )
+			VAR _r = SELECTEDVALUE ( 'Testes'[rotulo] )
+			RETURN
+			    IF ( _r = "exploratório", "exploratório, sem sinal esperado",
+			        IF ( _c, "confirma o sinal esperado", "não confirma" ) )
+		displayFolder: Testes
+		lineageTag: 81aa67b2-4951-542c-9d84-e18945fa1b2d
+
+	/// Logotipo da Dome Analytics no topo do trilho
+	measure 'html Logo' = "<div class='logo'><img src='data:image/png;base64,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' alt='Dome Analytics'></div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: e87b86a1-221e-5c96-bb1b-3d903dca0063
+
+	/// Linha de contexto da página A curva
+	measure 'html Contexto curva' = "<div class='ctx'>" & "<b>" & [Recorte da curva (texto)] & "</b>" & "<span>·</span>" & FORMAT ( [Países na curva], "#,0" ) & " países na curva" & "<span>·</span>" & IF ( ISFILTERED ( 'Países'[Destaque] ) && HASONEVALUE ( 'Países'[Destaque] ), LOWER ( SELECTEDVALUE ( 'Países'[Destaque] ) ), "todos os países do ITF/OCDE" ) & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 29e47b95-4ee8-5236-84b8-529e48b8fba0
+
+	/// Linha de contexto da página Trajetórias
+	measure 'html Contexto trajetórias' = "<div class='ctx'>" & "<b>" & FORMAT ( [Países com trajetória], "#,0" ) & " países escolhidos</b>" & "<span>·</span>" & "motos por mil habitantes, 1994 a 2025" & "<span>·</span>" & "ano parcial de 2026 fora" & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 155e435b-f978-5362-a1e8-b5f79518702b
+
+	/// Linha de contexto da página Moto ou carro
+	measure 'html Contexto razão' = "<div class='ctx'>" & "<b>" & [Recorte da curva (texto)] & "</b>" & "<span>·</span>" & FORMAT ( [Países no gráfico], "#,0" ) & " países e " & FORMAT ( [UFs no gráfico], "#,0" ) & " UFs" & "<span>·</span>" & "renda em PPC nos dois" & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: af7a1c9a-32d2-59e5-8353-815a53c20c18
+
+	/// Linha de contexto da página Brasil por município
+	measure 'html Contexto municípios' = "<div class='ctx'>" & "<b>Dezembro de " & FORMAT ( [Ano dos municípios], "0" ) & "</b>" & "<span>·</span>" & FORMAT ( [Municípios no mapa], "#,0" ) & " municípios" & "<span>·</span>" & IF ( ISFILTERED ( 'Municípios'[Região] ) || ISFILTERED ( 'Municípios'[UF] ), "filtro de região ou UF", "Brasil inteiro" ) & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 1e160381-b6b9-5998-aaf7-92a507a8e03f
+
+	/// Linha de contexto da página Recife em foco
+	measure 'html Contexto recife' = "<div class='ctx'>" & "<b>" & [Município em foco] & "</b>" & "<span>·</span>" & "Senatran, jan/2013 a " & FORMAT ( [Último mês], "mmm/yyyy" ) & "<span>·</span>" & "ciclomotor fora da soma de motos" & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: ff6bce9c-6388-5b96-9cd0-7959057e27d0
+
+	/// Placar da página A curva
+	measure 'html Placar curva' = "<div class='pl'>" & "<div class='k dest'><div class='r'>Inclinação do H1</div><div class='v'>" & FORMAT ( [Estimativa do H1], "+0.00;-0.00;0.00" ) & "</div><div class='s'>" & "IC 95 %: " & FORMAT ( [IC inferior do H1], "+0.00;-0.00;0.00" ) & " a " & FORMAT ( [IC superior do H1], "+0.00;-0.00;0.00" ) & " · " & IF ( [p do H1] < 0.001, "p < 0,001", "p = " & FORMAT ( [p do H1], "0.00" ) ) & "</div></div>" & "<div class='k'><div class='r'>Países na curva</div><div class='v'>" & FORMAT ( [Países na curva], "#,0" ) & "</div><div class='s'>" & [Recorte da curva (texto)] & "</div></div>" & "<div class='k'><div class='r'>Inclinação no recorte</div><div class='v'>" & IF ( ISBLANK ( [Inclinação no recorte] ), "sem dado", FORMAT ( [Inclinação no recorte], "+0.00;-0.00;0.00" ) ) & "</div><div class='s'>" & "r = " & IF ( ISBLANK ( [Correlação no recorte] ), "sem dado", FORMAT ( [Correlação no recorte], "+0.00;-0.00;0.00" ) ) & ", sem intervalo" & "</div></div>" & "<div class='k'><div class='r'>Brasil</div><div class='v'>" & IF ( ISBLANK ( [Motos por mil do Brasil] ), "sem dado", FORMAT ( [Motos por mil do Brasil], "#,0" ) ) & "</div><div class='s'>" & "motos por mil hab. · PIB PPC US$ " & IF ( ISBLANK ( [PIB PPC do Brasil] ), "sem dado", FORMAT ( [PIB PPC do Brasil], "#,0" ) ) & "</div></div>" & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 5c49e850-5390-5f03-ab4b-0165d641a795
+
+	/// Placar da página Trajetórias
+	measure 'html Placar trajetórias' = "<div class='pl'>" & "<div class='k dest'><div class='r'>Dentro de cada país</div><div class='v'>" & FORMAT ( [Estimativa do H1_painel], "+0.00;-0.00;0.00" ) & "</div><div class='s'>" & "IC 95 %: " & FORMAT ( [IC inferior do H1_painel], "+0.00;-0.00;0.00" ) & " a " & FORMAT ( [IC superior do H1_painel], "+0.00;-0.00;0.00" ) & " · " & IF ( [p do H1_painel] < 0.001, "p < 0,001", "p = " & FORMAT ( [p do H1_painel], "0.00" ) ) & "</div></div>" & "<div class='k'><div class='r'>Países escolhidos</div><div class='v'>" & FORMAT ( [Países com trajetória], "#,0" ) & "</div><div class='s'>" & "com dois anos ou mais de dados" & "</div></div>" & "<div class='k'><div class='r'>Perderam motos</div><div class='v'>" & FORMAT ( [Países que perderam motos], "#,0" ) & "</div><div class='s'>" & "do primeiro ao último ano de cada um" & "</div></div>" & "<div class='k'><div class='r'>Brasil, último ano</div><div class='v'>" & IF ( ISBLANK ( CALCULATE ( [Motos por mil no último ano], REMOVEFILTERS ( 'Países' ), 'Países'[iso3] = "BRA" ) ), "sem dado", FORMAT ( CALCULATE ( [Motos por mil no último ano], REMOVEFILTERS ( 'Países' ), 'Países'[iso3] = "BRA" ), "#,0" ) ) & "</div><div class='s'>" & "motos por mil hab. em " & FORMAT ( CALCULATE ( [Último ano da trajetória], REMOVEFILTERS ( 'Países' ), 'Países'[iso3] = "BRA" ), "0" ) & "</div></div>" & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 85719a64-2d30-5856-921e-0a1961dd3b7a
+
+	/// Placar da página Moto ou carro
+	measure 'html Placar razão' = "<div class='pl'>" & "<div class='k dest'><div class='r'>Razão × renda</div><div class='v'>" & FORMAT ( [Estimativa do H1_razao], "+0.00;-0.00;0.00" ) & "</div><div class='s'>" & "IC 95 %: " & FORMAT ( [IC inferior do H1_razao], "+0.00;-0.00;0.00" ) & " a " & FORMAT ( [IC superior do H1_razao], "+0.00;-0.00;0.00" ) & " · " & IF ( [p do H1_razao] < 0.001, "p < 0,001", "p = " & FORMAT ( [p do H1_razao], "0.00" ) ) & "</div></div>" & "<div class='k'><div class='r'>Mais motos que carros</div><div class='v'>" & FORMAT ( [Países com mais motos que carros], "#,0" ) & " + " & FORMAT ( [UFs com mais motos que carros], "#,0" ) & "</div><div class='s'>" & "países + UFs do gráfico" & "</div></div>" & "<div class='k'><div class='r'>Brasil</div><div class='v'>" & IF ( ISBLANK ( [Razão moto/carro do Brasil] ), "sem dado", FORMAT ( [Razão moto/carro do Brasil], "0.00" ) ) & "</div><div class='s'>" & "motos por carro" & "</div></div>" & "<div class='k'><div class='r'>Maior razão</div><div class='v'>" & IF ( ISBLANK ( [Maior razão moto/carro] ), "sem dado", FORMAT ( [Maior razão moto/carro], "0.00" ) ) & "</div><div class='s'>" & [Lugar com a maior razão] & "</div></div>" & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 890ccd07-5ae0-537b-b10d-62e399479718
+
+	/// Placar da página Brasil por município
+	measure 'html Placar municípios' = "<div class='pl'>" & "<div class='k dest'><div class='r'>H2: Spearman em 2022</div><div class='v'>" & FORMAT ( [Estimativa do H2], "+0.00;-0.00;0.00" ) & "</div><div class='s'>" & "IC 95 %: " & FORMAT ( [IC inferior do H2], "+0.00;-0.00;0.00" ) & " a " & FORMAT ( [IC superior do H2], "+0.00;-0.00;0.00" ) & " · " & FORMAT ( [n do H2], "#,0" ) & " municípios" & "</div></div>" & "<div class='k'><div class='r'>Quinto mais pobre</div><div class='v'>" & IF ( ISBLANK ( [Participação mediana no quinto mais pobre] ), "sem dado", FORMAT ( [Participação mediana no quinto mais pobre], "0.0 %" ) ) & "</div><div class='s'>" & "participação mediana das motos" & "</div></div>" & "<div class='k'><div class='r'>Quinto mais rico</div><div class='v'>" & IF ( ISBLANK ( [Participação mediana no quinto mais rico] ), "sem dado", FORMAT ( [Participação mediana no quinto mais rico], "0.0 %" ) ) & "</div><div class='s'>" & "participação mediana das motos" & "</div></div>" & "<div class='k'><div class='r'>Spearman no filtro</div><div class='v'>" & IF ( ISBLANK ( [Correlação de postos no filtro] ), "sem dado", FORMAT ( [Correlação de postos no filtro], "+0.00;-0.00;0.00" ) ) & "</div><div class='s'>" & FORMAT ( [Municípios com PIB], "#,0" ) & " municípios com PIB" & "</div></div>" & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 4be58422-b228-51ff-ac8a-328403ddc246
+
+	/// Placar da página Recife em foco
+	measure 'html Placar recife' = "<div class='pl'>" & "<div class='k dest'><div class='r'>Motos</div><div class='v'>" & IF ( ISBLANK ( [Motos no município no último mês] ), "sem dado", FORMAT ( [Motos no município no último mês], "#,0" ) ) & "</div><div class='s'>" & IF ( ISBLANK ( [Crescimento de motos no município] ), "sem dado", FORMAT ( [Crescimento de motos no município], "+0 %;-0 %;0 %" ) ) & " desde jan/2013" & "</div></div>" & "<div class='k'><div class='r'>Automóveis</div><div class='v'>" & IF ( ISBLANK ( [Automóveis no município no último mês] ), "sem dado", FORMAT ( [Automóveis no município no último mês], "#,0" ) ) & "</div><div class='s'>" & IF ( ISBLANK ( [Crescimento de automóveis no município] ), "sem dado", FORMAT ( [Crescimento de automóveis no município], "+0 %;-0 %;0 %" ) ) & " desde jan/2013" & "</div></div>" & "<div class='k'><div class='r'>Motos na frota</div><div class='v'>" & IF ( ISBLANK ( [Participação das motos no município no último mês] ), "sem dado", FORMAT ( [Participação das motos no município no último mês], "0.0 %" ) ) & "</div><div class='s'>" & "eram " & IF ( ISBLANK ( [Participação das motos no município no primeiro mês] ), "sem dado", FORMAT ( [Participação das motos no município no primeiro mês], "0.0 %" ) ) & " em jan/2013" & "</div></div>" & "<div class='k'><div class='r'>Motos na UF</div><div class='v'>" & IF ( ISBLANK ( [Crescimento de motos na UF] ), "sem dado", FORMAT ( [Crescimento de motos na UF], "+0 %;-0 %;0 %" ) ) & "</div><div class='s'>" & "no Brasil, " & IF ( ISBLANK ( [Crescimento de motos no Brasil] ), "sem dado", FORMAT ( [Crescimento de motos no Brasil], "+0 %;-0 %;0 %" ) ) & " desde jan/2013" & "</div></div>" & "</div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: ba4c7145-d9a1-50ba-bb15-a924e34407f0
+
+	/// Página de dica: os números do país sob o mouse
+	measure 'html Dica país' =
+			VAR _pais = SELECTEDVALUE ( 'Países'[País] )
+			VAR _ano = HASONEVALUE ( 'Países por ano'[Ano] ) && ISFILTERED ( 'Países por ano'[Ano] )
+			VAR _ac = [Ano da curva]
+			VAR _rec = IF ( _ano, "Ano " & SELECTEDVALUE ( 'Países por ano'[Ano] ), [Recorte da curva (texto)] )
+			VAR _m = IF ( _ano, [Motos por mil (ano)], [Motos por mil (país)] )
+			VAR _c = IF ( _ano, [Carros por mil (ano)], [Carros por mil (país)] )
+			VAR _p = IF ( _ano, [PIB PPC (ano)], [PIB PPC (país)] )
+			VAR _f = IF ( _ano, SELECTEDVALUE ( 'Países por ano'[Fonte da frota] ),
+			    IF ( _ac = 0, "média dos anos de 2015 a 2019",
+			        CALCULATE ( SELECTEDVALUE ( 'Países por ano'[Fonte da frota] ), 'Países por ano'[Ano] = _ac ) ) )
+			RETURN
+			    IF (
+			        ISBLANK ( _pais ),
+			        "<div class='tt'><div class='vazio'>Passe o mouse sobre um país.</div></div>",
+			        "<div class='tt'><div class='kk'>" & _rec & "</div><div class='t'>" & _pais & "</div><table>"
+			            & "<tr><td>Motos por mil hab.</td><td class='n'>" & IF ( ISBLANK ( _m ), "sem dado", FORMAT ( _m, "#,0.0" ) ) & "</td></tr>"
+			            & "<tr><td>Carros por mil hab.</td><td class='n'>" & IF ( ISBLANK ( _c ), "sem dado", FORMAT ( _c, "#,0.0" ) ) & "</td></tr>"
+			            & "<tr><td>Motos por carro</td><td class='n'>" & IF ( ISBLANK ( DIVIDE ( _m, _c ) ), "sem dado", FORMAT ( DIVIDE ( _m, _c ), "0.00" ) ) & "</td></tr>"
+			            & "<tr><td>PIB per capita PPC (US$)</td><td class='n'>" & IF ( ISBLANK ( _p ), "sem dado", FORMAT ( _p, "#,0" ) ) & "</td></tr>"
+			            & "</table><div class='f'>Grupo: " & LOWER ( SELECTEDVALUE ( 'Países'[Grupo de renda] ) )
+			            & ". Frota: " & COALESCE ( _f, "ITF/OCDE" ) & ". Renda: Banco Mundial, PPC em dólar de 2021.</div></div>"
+			    )
+		isHidden
+		displayFolder: Visual
+		lineageTag: b207934b-eccd-57be-ab74-4c8b113277bd
+
+	/// Página de dica: os números do município sob o mouse
+	measure 'html Dica município' =
+			VAR _mun = SELECTEDVALUE ( 'Municípios'[Município (UF)] )
+			RETURN
+			    IF (
+			        ISBLANK ( _mun ),
+			        "<div class='tt'><div class='vazio'>Passe o mouse sobre um município.</div></div>",
+			        "<div class='tt'><div class='kk'>Dezembro de " & FORMAT ( [Ano dos municípios], "0" ) & " · "
+			            & SELECTEDVALUE ( 'Municípios'[Região] ) & "</div><div class='t'>" & _mun & "</div><table>"
+			            & "<tr><td>Motos na frota</td><td class='n'>" & IF ( ISBLANK ( [Participação das motos] ), "sem dado", FORMAT ( [Participação das motos], "0.0 %" ) ) & "</td></tr>"
+			            & "<tr><td>Motos</td><td class='n'>" & IF ( ISBLANK ( [Motos (municípios)] ), "sem dado", FORMAT ( [Motos (municípios)], "#,0" ) ) & "</td></tr>"
+			            & "<tr><td>Motos por mil hab.</td><td class='n'>" & IF ( ISBLANK ( [Motos por mil hab. (municípios)] ), "sem dado", FORMAT ( [Motos por mil hab. (municípios)], "#,0.0" ) ) & "</td></tr>"
+			            & "<tr><td>PIB per capita (R$)</td><td class='n'>" & IF ( ISBLANK ( [PIB per capita municipal] ), "só até 2023", FORMAT ( [PIB per capita municipal], "#,0" ) ) & "</td></tr>"
+			            & "<tr><td>População</td><td class='n'>" & IF ( ISBLANK ( [População (municípios)] ), "sem dado", FORMAT ( [População (municípios)], "#,0" ) ) & "</td></tr>"
+			            & "</table><div class='f'>Motos = motocicleta + motoneta (Senatran). PIB per capita: PIB municipal "
+			            & "corrente do IBGE ÷ população.</div></div>"
+			    )
+		isHidden
+		displayFolder: Visual
+		lineageTag: d3d12596-1a28-51fc-a7fc-22476d6b8e46
+
+	/// Tabela com o município, a UF e o Brasil: motos e automóveis de jan/2013 ao último mês
+	measure 'html Comparação recife' =
+			VAR _ult = FORMAT ( [Último mês], "mmm/yyyy" )
+			RETURN
+			    "<table class='ex'><tr><th></th><th class='n'>Motos jan/2013</th><th class='n'>Motos " & _ult
+			        & "</th><th class='n'>Motos</th><th class='n'>Automóveis</th><th class='n'>Motos na frota</th></tr>"
+			        & "<tr><td><b>" & [Município em foco] & "</b></td><td class='n'>" & IF ( ISBLANK ( [Motos no município no primeiro mês] ), "sem dado", FORMAT ( [Motos no município no primeiro mês], "#,0" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Motos no município no último mês] ), "sem dado", FORMAT ( [Motos no município no último mês], "#,0" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Crescimento de motos no município] ), "sem dado", FORMAT ( [Crescimento de motos no município], "+0 %;-0 %;0 %" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Crescimento de automóveis no município] ), "sem dado", FORMAT ( [Crescimento de automóveis no município], "+0 %;-0 %;0 %" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Participação das motos no município no último mês] ), "sem dado", FORMAT ( [Participação das motos no município no último mês], "0.0 %" ) ) & "</td></tr>"
+			        & "<tr><td><b>" & "UF (" & [UF em foco] & ")" & "</b></td><td class='n'>" & IF ( ISBLANK ( [Motos na UF no primeiro mês] ), "sem dado", FORMAT ( [Motos na UF no primeiro mês], "#,0" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Motos na UF no último mês] ), "sem dado", FORMAT ( [Motos na UF no último mês], "#,0" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Crescimento de motos na UF] ), "sem dado", FORMAT ( [Crescimento de motos na UF], "+0 %;-0 %;0 %" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Crescimento de automóveis na UF] ), "sem dado", FORMAT ( [Crescimento de automóveis na UF], "+0 %;-0 %;0 %" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Participação das motos na UF no último mês] ), "sem dado", FORMAT ( [Participação das motos na UF no último mês], "0.0 %" ) ) & "</td></tr>"
+			        & "<tr><td><b>" & "Brasil" & "</b></td><td class='n'>" & IF ( ISBLANK ( [Motos no Brasil no primeiro mês] ), "sem dado", FORMAT ( [Motos no Brasil no primeiro mês], "#,0" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Motos no Brasil no último mês] ), "sem dado", FORMAT ( [Motos no Brasil no último mês], "#,0" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Crescimento de motos no Brasil] ), "sem dado", FORMAT ( [Crescimento de motos no Brasil], "+0 %;-0 %;0 %" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Crescimento de automóveis no Brasil] ), "sem dado", FORMAT ( [Crescimento de automóveis no Brasil], "+0 %;-0 %;0 %" ) ) & "</td><td class='n'>" & IF ( ISBLANK ( [Participação das motos no Brasil no último mês] ), "sem dado", FORMAT ( [Participação das motos no Brasil no último mês], "0.0 %" ) ) & "</td></tr>"
+			        & "</table><p style='margin-top:6px;font-size:11px;color:#605E5C'>Motos e automóveis: variação de "
+			        & "jan/2013 a " & _ult & ". Motos na frota: participação em " & _ult & ".</p>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 662a1005-3319-5260-a6ee-0a674b9cadc3
+
+	/// Os oito lugares com mais motos por carro no recorte
+	measure 'html Ranking razão' =
+			VAR _t =
+			    TOPN (
+			        8,
+			        FILTER ( VALUES ( 'Lugares'[Lugar] ), NOT ISBLANK ( [Razão moto/carro] ) && NOT ISBLANK ( [PIB PPC (lugar)] ) ),
+			        [Razão moto/carro], DESC
+			    )
+			RETURN
+			    "<table class='ex'><tr><th>Mais motos por carro</th><th class='n'>Razão</th><th class='n'>Motos/mil</th>"
+			        & "<th class='n'>Carros/mil</th></tr>"
+			        & CONCATENATEX ( _t, "<tr><td>" & 'Lugares'[Lugar] & "</td><td class='n'>" & FORMAT ( [Razão moto/carro], "0.00" ) & "</td><td class='n'>" & FORMAT ( [Motos por mil (lugar)], "#,0" ) & "</td><td class='n'>" & FORMAT ( [Carros por mil (lugar)], "#,0" ) & "</td></tr>", "", [Razão moto/carro], DESC ) & "</table>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: e1112de8-3130-5669-a4a5-d6c5fbc4fcf8
+
+	/// Tabela com os 11 testes do pré-registro, como saíram
+	measure 'html Tabela de testes' =
+			VAR _linhas =
+			    CONCATENATEX (
+			        VALUES ( 'Rótulos dos testes'[Teste] ),
+			        "<tr" & IF ( [Grupo do teste] = "Principal", " class='pr'", "" ) & "><td>" & [Hipótese do teste] & "</td><td>" & 'Rótulos dos testes'[Teste] & "</td><td>" & [Grupo do teste] & "</td><td class='n'>" & [Estatística do teste] & " " & FORMAT ( [Estimativa do teste], "+0.00;-0.00;0.00" ) & "</td><td class='n'>" & IF ( ISBLANK ( [IC inferior do teste] ), "–", FORMAT ( [IC inferior do teste], "+0.00;-0.00;0.00" ) & " a " & FORMAT ( [IC superior do teste], "+0.00;-0.00;0.00" ) ) & "</td><td class='n'>" & IF ( [p do teste] < 0.001, "< 0,001", FORMAT ( [p do teste], "0.00" ) ) & "</td><td class='n'>" & FORMAT ( [n do teste], "#,0" ) & "</td></tr>",
+			        "",
+			        CALCULATE ( MAX ( 'Rótulos dos testes'[ordem_teste] ) ), ASC
+			    )
+			RETURN
+			    "<table class='ex'><tr><th></th><th>Teste</th><th>Grupo</th><th class='n'>Estimativa</th>"
+			        & "<th class='n'>IC 95 %</th><th class='n'>p</th><th class='n'>n</th></tr>" & _linhas & "</table>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: e10ea399-f5e4-5cb4-9601-ae0f9fc1ac6a
+
+	/// Texto da página Como ler: pergunta, definições e testes
+	measure 'html Método' =
+			    "<div class='cols'><div class='tit'>A pergunta</div><p>A frota de motos acompanha a renda? O estudo compara "
+			        & "países (ITF/OCDE e Banco Mundial) e municípios (Senatran e IBGE), com testes escritos num pré-registro "
+			        & "antes de cruzar frota e renda.</p>"
+			        & "<div class='tit'>Definições</div><p><b>Motos</b>: motocicleta + motoneta (Senatran); duas rodas (ITF). "
+			        & "Ciclomotor fica à parte. <b>Carros</b>: automóvel + camioneta + caminhonete. <b>Frota do ano</b>: a de "
+			        & "dezembro. <b>Renda</b>: PIB per capita PPC de 2021 (países) e PIB municipal ÷ população.</p>"
+			        & "<div class='tit'>H1, países</div><p>ln(motos por mil) em ln(PIB PPC), média de 2015 a 2019, "
+			        & FORMAT ( [n do H1], "#,0" ) & " países, erro HC3. Sinal esperado: negativo.</p>"
+			        & "<div class='tit'>H2, municípios</div><p>Spearman entre a fatia das motos e o PIB per capita em 2022, "
+			        & FORMAT ( [n do H2], "#,0" ) & " municípios, bootstrap de 10.000 reamostras. Sinal esperado: "
+			        & "negativo.</p></div>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: c0cad38d-e110-5d06-bc9e-3323d2dae07c
+
+	/// Limites do estudo: associação, faixa de renda, Brasil e UFs, Recife
+	measure 'html Limites' =
+			    "<div class='tit'>Associação, não causa</div><p>Os testes medem se motos e renda andam juntas. Não dizem que "
+			        & "a renda causa a moto, nem o contrário: clima, relevo, crédito, transporte público e trabalho por "
+			        & "aplicativo mexem nas duas coisas.</p>"
+			        & "<div class='tit'>Faixa de renda</div><p>O ITF quase não tem países abaixo de US$ 15 mil PPC: a curva "
+			        & "mundial fala do lado de renda média alta e alta. Microestados ficam fora do H1.</p>"
+			        & "<div class='tit'>Brasil e UFs</div><p>O Brasil usa a Senatran desde 2013 (em 2014, "
+			        & FORMAT ( [Motos por mil do Brasil na Senatran em 2014], "#,0.0" ) & " motos por mil, contra "
+			        & FORMAT ( [Motos por mil do Brasil no ITF em 2014], "#,0.0" ) & " do ITF). A renda das UFs em PPC é "
+			        & "aproximada: o PIB PPC do Brasil vezes a razão entre o PIB per capita da UF e o do Brasil.</p>"
+			        & "<div class='tit'>Recife</div><p>Sem marcos de calendário: nenhuma data, como a chegada dos aplicativos, "
+			        & "foi conferida em fonte primária. O painel não atribui a nenhuma delas a virada da frota.</p>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 01bad4af-6622-5949-a306-733d49097963
+
+	/// Fontes, licenças e a referência ao ITF/OCDE
+	measure 'html Fontes' =
+			    "<div class='tit'>Fontes e licenças</div>"
+			        & CONCATENATEX ( 'Fontes', "<p><b>" & 'Fontes'[Fonte] & "</b>: " & 'Fontes'[Conjunto] & " (" & 'Fontes'[Licença] & "). <a href='" & 'Fontes'[URL] & "'>" & LEFT ( SUBSTITUTE ( SUBSTITUTE ( 'Fontes'[URL], "https://", "" ), "www.", "" ), SEARCH ( "/", SUBSTITUTE ( SUBSTITUTE ( 'Fontes'[URL], "https://", "" ), "www.", "" ) & "/" ) - 1 ) & "</a></p>", "", 'Fontes'[Fonte], ASC )
+			        & "<p>Mapa: centroides das malhas do IBGE.</p>"
+		isHidden
+		displayFolder: Visual
+		lineageTag: 38c64e45-a932-5fed-975b-cabee5839f45
+
+	/// Balão do passo 1 do tour da página curva
+	measure '_tour cu 1' =
+			"<div class='tb'><div class='pk'>PASSO 1 DE 4</div><div class='tt'>"
+			    & "Placar da página"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "A inclinação do teste H1, quantos países estão na curva, a inclinação do recorte escolhido e o Brasil."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "O H1 deu b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1] ), "sem dado", FORMAT ( [Estimativa do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ", com intervalo de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1] ), "sem dado", FORMAT ( [IC inferior do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1] ), "sem dado", FORMAT ( [IC superior do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ". Como o intervalo inclui o zero, os dados não descartam que a renda não tenha relação com as motos entre esses países."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "b é a inclinação de ln(motos por mil) contra ln(PIB per capita PPC): b = −0,5 diria que 10 % a mais de renda vêm com uns 5 % a menos de motos."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Estimativa do H1], [IC inferior do H1], [IC superior do H1], [p do H1], [Países na curva], [Inclinação no recorte] e [Motos por mil do Brasil]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "O H1 é fixo: média de 2015 a 2019, "
+			    & "<b>" & FORMAT ( COALESCE ( [n do H1], 0 ), "#,0" ) & "</b>"
+			    & " países. A inclinação do recorte ("
+			    & "<b>" & IF ( ISBLANK ( [Inclinação no recorte] ), "sem dado", FORMAT ( [Inclinação no recorte], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ") muda com os filtros e não tem teste."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: c67a9af4-175f-52fb-a1b3-4a8782802a83
+
+	/// Balão do passo 2 do tour da página curva
+	measure '_tour cu 2' =
+			"<div class='tb'><div class='pk'>PASSO 2 DE 4</div><div class='tt'>"
+			    & "A curva dos países"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Um ponto por país em "
+			    & "<b>" & COALESCE ( [Recorte da curva (texto)], "sem dado" ) & "</b>"
+			    & ": "
+			    & "<b>" & FORMAT ( COALESCE ( [Países na curva], 0 ), "#,0" ) & "</b>"
+			    & " países. O Brasil está em amarelo, com "
+			    & "<b>" & FORMAT ( COALESCE ( [Motos por mil do Brasil], 0 ), "#,0" ) & "</b>"
+			    & " motos por mil habitantes."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Os dois eixos estão em escala log, como no teste. O tracejado é a reta do H1. Passe o mouse num ponto para ver os números do país e clique para levá-lo ao placar."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Na média de 2015 a 2019, entram os países do teste H1 (sem microestados). Num ano, entram todos os países do ITF com motos e PIB naquele ano."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Motos por mil (país)], [PIB PPC (país)], [Estimativa do H1] e [Intercepto do H1]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "O ITF quase não tem países abaixo de US$ 15 mil PPC: a curva fala do lado de renda média alta e alta."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: b91bc270-fa73-5d2c-8f0e-96f08cdc8c42
+
+	/// Balão do passo 3 do tour da página curva
+	measure '_tour cu 3' =
+			"<div class='tb'><div class='pk'>PASSO 3 DE 4</div><div class='tt'>"
+			    & "O que isso quer dizer"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "O veredito do H1, como saiu no pré-registro, e uma leitura do recorte escolhido."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "A primeira parte não muda com os filtros. A segunda descreve os "
+			    & "<b>" & FORMAT ( COALESCE ( [Países na curva], 0 ), "#,0" ) & "</b>"
+			    & " países do recorte, sem teste."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "A força da relação vem do r: abaixo de 0,1 desprezível, até 0,3 fraca, até 0,5 moderada e forte acima disso. Neste recorte, r = "
+			    & "<b>" & IF ( ISBLANK ( [Correlação no recorte] ), "sem dado", FORMAT ( [Correlação no recorte], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Confirma do H1], [Inclinação no recorte], [Correlação no recorte] e [Força no recorte]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Recorte escolhido depois de ver o dado vira descrição, nunca teste."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 2607da96-47dd-59ce-ba91-ed163ca6bbb1
+
+	/// Balão do passo 4 do tour da página curva
+	measure '_tour cu 4' =
+			"<div class='tb'><div class='pk'>PASSO 4 DE 4</div><div class='tt'>"
+			    & "O H1 e as robustezes"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Os sete testes do H1: o principal, três robustezes e três exploratórios."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "O quadrado é a estimativa e a linha, o intervalo de 95 %. Intervalo que cruza o zero quer dizer que os dados não descartam relação nula. Dentro de cada país, b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1_painel] ), "sem dado", FORMAT ( [Estimativa do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "As robustezes repetem o teste de outro jeito: com postos (Spearman), sem os países com quebra de série e dentro de cada país, de 1994 a 2024."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Estimativa do teste], [IC inferior do teste], [IC superior do teste], [p do teste] e [Resultado do teste]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "b e rho dividem o eixo, mas não têm a mesma unidade: compare cada teste com o zero, não um com o outro."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 1ae58bc7-6259-59bb-bb6f-b645bebd2c8d
+
+	/// Balão do passo 1 do tour da página trajetorias
+	measure '_tour tr 1' =
+			"<div class='tb'><div class='pk'>PASSO 1 DE 3</div><div class='tt'>"
+			    & "Placar da página"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "O teste dentro de cada país, quantos países estão escolhidos, quantos terminaram com menos motos e o Brasil no último ano."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Dentro de cada país, b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1_painel] ), "sem dado", FORMAT ( [Estimativa do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1_painel] ), "sem dado", FORMAT ( [IC inferior do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1_painel] ), "sem dado", FORMAT ( [IC superior do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "). Dos "
+			    & "<b>" & FORMAT ( COALESCE ( [Países com trajetória], 0 ), "#,0" ) & "</b>"
+			    & " escolhidos, "
+			    & "<b>" & FORMAT ( COALESCE ( [Países que perderam motos], 0 ), "#,0" ) & "</b>"
+			    & " terminaram com menos motos."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "O teste de painel compara cada país com ele mesmo ao longo do tempo, com efeitos de país e de ano: responde se enriquecer vem junto com perder motos."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Estimativa do H1_painel], [Países com trajetória], [Países que perderam motos] e [Motos por mil no último ano]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "O teste usa todos os países do ITF e fica fixo. As contagens seguem os países escolhidos na gaveta."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 5bc05bfe-02e7-53f9-acca-691da356368f
+
+	/// Balão do passo 2 do tour da página trajetorias
+	measure '_tour tr 2' =
+			"<div class='tb'><div class='pk'>PASSO 2 DE 3</div><div class='tt'>"
+			    & "Uma linha por país"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Motos por mil habitantes de cada país escolhido, ano a ano, de 1994 a 2025."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Linha que desce: o país perdeu motos por habitante. O Brasil (amarelo) só tem dados de 2010 em diante. Passe o mouse para ver o ano."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Frota do ITF/OCDE dividida pela população. O Brasil usa a Senatran de 2013 em diante (motocicleta + motoneta) e o ITF de 2010 a 2012."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Motos por mil (ano)], [Carros por mil (ano)] e [PIB PPC (ano)]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Salto de um ano para o outro pode ser quebra de série no registro do país, não frota nova."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 281bf749-6654-512a-9ce3-927075c9ceee
+
+	/// Balão do passo 3 do tour da página trajetorias
+	measure '_tour tr 3' =
+			"<div class='tb'><div class='pk'>PASSO 3 DE 3</div><div class='tt'>"
+			    & "O caminho de cada país"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Os mesmos países no plano renda × motos: cada ponto é um ano."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "O caminho anda para a direita quando o país enriquece. Se subir junto, o país ganhou motos com a renda; se descer, perdeu."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Mesmas medidas da página anterior, com o PIB per capita PPC do Banco Mundial no eixo horizontal, em escala log."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Motos por mil (ano)] e [PIB PPC (ano)]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Caminhos que vão em direções diferentes, com renda subindo em todos, são o que o teste de painel resume."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: a6142612-1d3a-5ff1-9bdb-e0bf691e9c2a
+
+	/// Balão do passo 1 do tour da página razao
+	measure '_tour ra 1' =
+			"<div class='tb'><div class='pk'>PASSO 1 DE 3</div><div class='tt'>"
+			    & "Placar da página"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "O teste exploratório da razão moto/carro, quantos lugares têm mais motos que carros, o Brasil e a maior razão."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "No exploratório, b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1_razao] ), "sem dado", FORMAT ( [Estimativa do H1_razao], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1_razao] ), "sem dado", FORMAT ( [IC inferior do H1_razao], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1_razao] ), "sem dado", FORMAT ( [IC superior do H1_razao], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "). O Brasil tem "
+			    & "<b>" & IF ( ISBLANK ( [Razão moto/carro do Brasil] ), "sem dado", FORMAT ( [Razão moto/carro do Brasil], "0.00" ) ) & "</b>"
+			    & " motos por carro neste recorte."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Razão = motos por mil habitantes ÷ carros por mil habitantes. Acima de 1, há mais motos que carros."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Estimativa do H1_razao], [Países com mais motos que carros], [UFs com mais motos que carros], [Razão moto/carro do Brasil] e [Maior razão moto/carro]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Exploratório: o teste levanta pergunta e não vira conclusão."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 2cd47331-c3e5-5f80-81a0-9db6c80e3e98
+
+	/// Balão do passo 2 do tour da página razao
+	measure '_tour ra 2' =
+			"<div class='tb'><div class='pk'>PASSO 2 DE 3</div><div class='tt'>"
+			    & "Países e UFs no mesmo eixo"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "<b>" & FORMAT ( COALESCE ( [Países no gráfico], 0 ), "#,0" ) & "</b>"
+			    & " países (círculos) e "
+			    & "<b>" & FORMAT ( COALESCE ( [UFs no gráfico], 0 ), "#,0" ) & "</b>"
+			    & " UFs (quadrados) em "
+			    & "<b>" & COALESCE ( [Recorte da curva (texto)], "sem dado" ) & "</b>"
+			    & "."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Quanto mais à direita, mais renda; quanto mais alto, mais motos por carro. A linha do 1 separa onde há mais motos que carros."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "A renda da UF em PPC é o PIB PPC do Brasil vezes a razão entre o PIB per capita da UF e o do Brasil no mesmo ano. As UFs só aparecem de 2013 a 2023."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Razão moto/carro], [PIB PPC (lugar)], [Motos por mil (lugar)] e [Carros por mil (lugar)]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "A conversão da UF supõe o mesmo poder de compra no Brasil inteiro, o que não é verdade: leia a posição da UF como aproximada."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 0c946ab3-0ef3-5cf8-a1c8-180a8c81716c
+
+	/// Balão do passo 3 do tour da página razao
+	measure '_tour ra 3' =
+			"<div class='tb'><div class='pk'>PASSO 3 DE 3</div><div class='tt'>"
+			    & "Onde há mais motos por carro"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Os oito lugares com a maior razão no recorte. Hoje, o primeiro é "
+			    & "<b>" & COALESCE ( [Lugar com a maior razão], "sem dado" ) & "</b>"
+			    & ", com "
+			    & "<b>" & IF ( ISBLANK ( [Maior razão moto/carro] ), "sem dado", FORMAT ( [Maior razão moto/carro], "0.00" ) ) & "</b>"
+			    & " motos por carro."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Compare a razão com as duas colunas ao lado: razão alta pode vir de muita moto ou de pouco carro."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Mesmas medidas do gráfico, ordenadas pela razão."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Razão moto/carro], [Motos por mil (lugar)] e [Carros por mil (lugar)]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Use o filtro Países e UFs da gaveta para comparar só alguns lugares."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 560ca381-4edc-5750-bb79-60563577ecf2
+
+	/// Balão do passo 1 do tour da página municipios
+	measure '_tour mu 1' =
+			"<div class='tb'><div class='pk'>PASSO 1 DE 3</div><div class='tt'>"
+			    & "Placar da página"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "O resultado do H2 e a participação mediana das motos no quinto mais pobre e no quinto mais rico dos municípios do filtro."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Em 2022, rho = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H2] ), "sem dado", FORMAT ( [Estimativa do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " nos "
+			    & "<b>" & FORMAT ( COALESCE ( [n do H2], 0 ), "#,0" ) & "</b>"
+			    & " municípios. No filtro, o quinto mais pobre tem "
+			    & "<b>" & IF ( ISBLANK ( [Participação mediana no quinto mais pobre] ), "sem dado", FORMAT ( [Participação mediana no quinto mais pobre], "0.0 %" ) ) & "</b>"
+			    & " de motos na frota e o mais rico, "
+			    & "<b>" & IF ( ISBLANK ( [Participação mediana no quinto mais rico] ), "sem dado", FORMAT ( [Participação mediana no quinto mais rico], "0.0 %" ) ) & "</b>"
+			    & "."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "rho é a correlação de postos de Spearman: −1 seria o município mais pobre sempre com mais moto na frota. O quinto mais pobre são os 20 % de municípios com menor PIB per capita do filtro."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Estimativa do H2], [Participação mediana no quinto mais pobre], [Participação mediana no quinto mais rico] e [Correlação de postos no filtro]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "O H2 é fixo em 2022. O Spearman do filtro ("
+			    & "<b>" & IF ( ISBLANK ( [Correlação de postos no filtro] ), "sem dado", FORMAT ( [Correlação de postos no filtro], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ") muda com ano, região e UF."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 243feb40-77de-557c-acfd-304f93870118
+
+	/// Balão do passo 2 do tour da página municipios
+	measure '_tour mu 2' =
+			"<div class='tb'><div class='pk'>PASSO 2 DE 3</div><div class='tt'>"
+			    & "O mapa da moto"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "<b>" & FORMAT ( COALESCE ( [Municípios no mapa], 0 ), "#,0" ) & "</b>"
+			    & " municípios, cada um no seu centro geográfico, coloridos pela participação das motos na frota."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Mais escuro, mais moto na frota. A mediana do filtro é "
+			    & "<b>" & IF ( ISBLANK ( [Participação mediana dos municípios] ), "sem dado", FORMAT ( [Participação mediana dos municípios], "0.0 %" ) ) & "</b>"
+			    & "."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Participação = motocicleta + motoneta ÷ frota total, em dezembro do ano escolhido. Centro do município pela API de malhas do IBGE."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Participação das motos], [PIB per capita municipal], [Motos por mil hab. (municípios)] e [População (municípios)]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "As faixas de cor são fixas, com os limites na legenda: não mudam com o filtro, para dar para comparar regiões."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: a9e3ac62-80be-5220-846b-58c36732a6a6
+
+	/// Balão do passo 3 do tour da página municipios
+	measure '_tour mu 3' =
+			"<div class='tb'><div class='pk'>PASSO 3 DE 3</div><div class='tt'>"
+			    & "Renda contra a fatia das motos"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Um ponto por município, com o PIB per capita em escala log e a participação das motos. O Recife está em amarelo."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "A linha preta é a tendência. Se desce, a moto pesa menos na frota onde a renda é maior."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "PIB municipal corrente do IBGE ÷ população. A tendência é uma regressão local (loess), só para guiar o olho."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[PIB per capita municipal] e [Participação das motos]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Fatia menor não quer dizer menos motos: as motos por mil habitantes sobem com a renda (rho = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H2_motos_por_mil] ), "sem dado", FORMAT ( [Estimativa do H2_motos_por_mil], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "), e os carros sobem mais."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 34d5e701-bc8a-5501-b168-2669eb28eb1a
+
+	/// Balão do passo 1 do tour da página recife
+	measure '_tour re 1' =
+			"<div class='tb'><div class='pk'>PASSO 1 DE 3</div><div class='tt'>"
+			    & "Placar da página"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Motos e automóveis de "
+			    & "<b>" & COALESCE ( [Município em foco], "sem dado" ) & "</b>"
+			    & " no último mês e a variação desde jan/2013."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "As motos variaram "
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de motos no município] ), "sem dado", FORMAT ( [Crescimento de motos no município], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & " e os automóveis "
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de automóveis no município] ), "sem dado", FORMAT ( [Crescimento de automóveis no município], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & ". A moto é "
+			    & "<b>" & IF ( ISBLANK ( [Participação das motos no município no último mês] ), "sem dado", FORMAT ( [Participação das motos no município no último mês], "0.0 %" ) ) & "</b>"
+			    & " da frota."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Motos = motocicleta + motoneta da Senatran. Automóveis = só automóvel, como no Detran-PE. Ciclomotor fica à parte."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Motos no município no último mês], [Crescimento de motos no município], [Crescimento de automóveis no município] e [Participação das motos no município no último mês]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "O último mês é "
+			    & "<b>" & IF ( ISBLANK ( [Último mês] ), "sem dado", FORMAT ( [Último mês], "mmm/yyyy" ) ) & "</b>"
+			    & ", o mais recente publicado pela Senatran."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 0b71cd2f-a166-5a61-9482-b918fe69cafb
+
+	/// Balão do passo 2 do tour da página recife
+	measure '_tour re 2' =
+			"<div class='tb'><div class='pk'>PASSO 2 DE 3</div><div class='tt'>"
+			    & "Motos e automóveis, mês a mês"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "A frota registrada em "
+			    & "<b>" & COALESCE ( [Município em foco], "sem dado" ) & "</b>"
+			    & ", de jan/2013 a "
+			    & "<b>" & IF ( ISBLANK ( [Último mês] ), "sem dado", FORMAT ( [Último mês], "mmm/yyyy" ) ) & "</b>"
+			    & "."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Compare a inclinação das duas linhas. Hoje são "
+			    & "<b>" & IF ( ISBLANK ( [Motos por automóvel no município no último mês] ), "sem dado", FORMAT ( [Motos por automóvel no município no último mês], "0.00" ) ) & "</b>"
+			    & " motos por automóvel."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Soma da frota da Senatran do município em cada mês."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Motos no município], [Automóveis no município] e [Ciclomotores no município]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Frota registrada não é frota que circula: veículo parado ou perdido continua no registro."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: b118e604-0541-5b00-b53d-4b82b2d20676
+
+	/// Balão do passo 3 do tour da página recife
+	measure '_tour re 3' =
+			"<div class='tb'><div class='pk'>PASSO 3 DE 3</div><div class='tt'>"
+			    & "O ritmo, lado a lado"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Motos e automóveis do município, da UF e do Brasil, todos começando em 100 em jan/2013."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Linha amarela acima da cinza: o município cresceu mais rápido que o Brasil. As motos da UF variaram "
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de motos na UF] ), "sem dado", FORMAT ( [Crescimento de motos na UF], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & "; as do Brasil, "
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de motos no Brasil] ), "sem dado", FORMAT ( [Crescimento de motos no Brasil], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & "."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Índice = frota do mês ÷ frota de jan/2013 × 100."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Índice de motos no município], [Índice de motos na UF], [Índice de motos no Brasil] e os índices de automóveis."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Sem marcos de calendário: nenhuma data, como a chegada dos aplicativos, foi conferida em fonte primária."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: abf90cfa-e4b4-598a-b64d-51e9f2e247aa
+
+	/// Balão do passo 1 do tour da página como_ler
+	measure '_tour cl 1' =
+			"<div class='tb'><div class='pk'>PASSO 1 DE 3</div><div class='tt'>"
+			    & "Os testes, como saíram"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Os 11 testes do pré-registro, em negrito os dois principais."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "H1 não confirma (b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1] ), "sem dado", FORMAT ( [Estimativa do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ", p = "
+			    & "<b>" & IF ( ISBLANK ( [p do H1] ), "sem dado", FORMAT ( [p do H1], "0.00" ) ) & "</b>"
+			    & "); H2 confirma (rho = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H2] ), "sem dado", FORMAT ( [Estimativa do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "). O resto testa a robustez ou levanta perguntas."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Hipóteses, amostras e testes foram escritos antes de cruzar frota e renda. Nada foi tirado depois de ver o resultado."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Estimativa do teste], [IC inferior do teste], [IC superior do teste], [p do teste] e [n do teste]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Exploratório não vira manchete: serve para o próximo estudo."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 14669aeb-f943-5b63-8290-fe145b5528a4
+
+	/// Balão do passo 2 do tour da página como_ler
+	measure '_tour cl 2' =
+			"<div class='tb'><div class='pk'>PASSO 2 DE 3</div><div class='tt'>"
+			    & "O que o estudo não mostra"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "Os limites: associação não é causa, a faixa de renda do ITF, as aproximações do Brasil e das UFs e a ausência de marcos no Recife."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Leia antes de citar qualquer número do painel."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Em 2014, o Brasil tinha "
+			    & "<b>" & FORMAT ( COALESCE ( [Motos por mil do Brasil na Senatran em 2014], 0 ), "#,0.0" ) & "</b>"
+			    & " motos por mil pela Senatran e "
+			    & "<b>" & FORMAT ( COALESCE ( [Motos por mil do Brasil no ITF em 2014], 0 ), "#,0.0" ) & "</b>"
+			    & " pelo ITF; o painel usa a Senatran desde 2013."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "[Motos por mil do Brasil na Senatran em 2014] e [Motos por mil do Brasil no ITF em 2014]."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Tema sensível no Recife: o estudo trata a moto como questão econômica, sem culpar quem pilota."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 4f2d5a6e-f3d3-58d9-9a1f-79e33b74f5f9
+
+	/// Balão do passo 3 do tour da página como_ler
+	measure '_tour cl 3' =
+			"<div class='tb'><div class='pk'>PASSO 3 DE 3</div><div class='tt'>"
+			    & "Fontes e licenças"
+			    & "</div>"
+			    & "<div class='rt'>O QUE MOSTRA</div><div class='tx'>"
+			    & "As quatro fontes, com o conjunto, a licença e o endereço."
+			    & "</div>"
+			    & "<div class='rt'>COMO LER</div><div class='tx'>"
+			    & "Os dados de países vêm do ITF/OCDE, com a referência que a OCDE pede."
+			    & "</div>"
+			    & "<div class='rt'>LÓGICA</div><div class='tx'>"
+			    & "Tudo é dado aberto e público; nenhum dado pessoal do Renavam entra."
+			    & "</div>"
+			    & "<div class='rt'>MEDIDAS</div><div class='tx'>"
+			    & "Tabela Fontes (gold/dim_fonte)."
+			    & "</div>"
+			    & "<div class='rt'>ATENÇÃO</div><div class='tx'>"
+			    & "Ao reaproveitar os números, cite as fontes como estão aqui."
+			    & "</div>"
+			    & "</div>"
+		isHidden
+		displayFolder: Tour
+		lineageTag: 813f0fac-b581-5b5b-a797-6265f35994d1
+
+	/// Se o teste H1 confirmou o sinal esperado no pré-registro
+	measure 'Confirma do H1' = NOT ISEMPTY ( CALCULATETABLE ( 'Testes', REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Rótulos dos testes'[codigo] = "H1", 'Testes'[confirma] = TRUE () ) )
+		displayFolder: Testes
+		lineageTag: 7ab7f678-0853-5ef8-863b-b527fdb44691
+
+	/// Se o teste H1_painel confirmou o sinal esperado no pré-registro
+	measure 'Confirma do H1_painel' = NOT ISEMPTY ( CALCULATETABLE ( 'Testes', REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Rótulos dos testes'[codigo] = "H1_painel", 'Testes'[confirma] = TRUE () ) )
+		displayFolder: Testes
+		lineageTag: 696e9aa4-8c33-527e-b67f-8e03147e0f6e
+
+	/// Se o teste H2 confirmou o sinal esperado no pré-registro
+	measure 'Confirma do H2' = NOT ISEMPTY ( CALCULATETABLE ( 'Testes', REMOVEFILTERS ( 'Testes' ), REMOVEFILTERS ( 'Rótulos dos testes' ), 'Rótulos dos testes'[codigo] = "H2", 'Testes'[confirma] = TRUE () ) )
+		displayFolder: Testes
+		lineageTag: 04e552db-d6cb-5462-8777-78ea4a177e9f
+
+	/// Força da correlação dos países do recorte em palavras
+	measure 'Força no recorte' =
+			VAR _a = ABS ( [Correlação no recorte] )
+			RETURN
+			    IF ( NOT ISBLANK ( [Correlação no recorte] ), SWITCH ( TRUE (), _a < 0.1, "desprezível", _a < 0.3, "fraca", _a < 0.5, "moderada", "forte" ) )
+		displayFolder: Conclusões
+		lineageTag: 24385e67-87e8-518e-85c7-88744307e811
+
+	/// Conclusão da página A curva: o H1 e a inclinação do recorte
+	measure 'html Conclusão curva' =
+			VAR _t =
+			    SWITCH (
+			        TRUE (),
+			        [Confirma do H1], "confirma",
+			        [IC inferior do H1] <= 0 && [IC superior do H1] >= 0, "nulo",
+			        "contrario"
+			    )
+			VAR _n = [Países na curva]
+			VAR _b = [Inclinação no recorte]
+			VAR _r = SWITCH ( TRUE (), ISBLANK ( _b ) || _n < 10, "pequeno", _b > 0, "sobe", "desce" )
+			RETURN
+			    "<div class='cc'><div class='k'>O que isso quer dizer</div>"
+			    & "<div class='r'>Resultado do estudo, pré-registrado</div>"
+			    & SWITCH (
+			        _t,
+			        "confirma", "<p>" & "Confirma. Na média de 2015 a 2019, entre "
+			    & "<b>" & FORMAT ( COALESCE ( [n do H1], 0 ), "#,0" ) & "</b>"
+			    & " países, b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1] ), "sem dado", FORMAT ( [Estimativa do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1] ), "sem dado", FORMAT ( [IC inferior do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1] ), "sem dado", FORMAT ( [IC superior do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ", p = "
+			    & "<b>" & IF ( ISBLANK ( [p do H1] ), "sem dado", FORMAT ( [p do H1], "0.00" ) ) & "</b>"
+			    & "): país mais rico, menos motos." & "</p>",
+			        "nulo", "<p>" & "Não confirma. Na média de 2015 a 2019, entre "
+			    & "<b>" & FORMAT ( COALESCE ( [n do H1], 0 ), "#,0" ) & "</b>"
+			    & " países, b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1] ), "sem dado", FORMAT ( [Estimativa do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ", com IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1] ), "sem dado", FORMAT ( [IC inferior do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1] ), "sem dado", FORMAT ( [IC superior do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " e p = "
+			    & "<b>" & IF ( ISBLANK ( [p do H1] ), "sem dado", FORMAT ( [p do H1], "0.00" ) ) & "</b>"
+			    & ". Nesta faixa de renda, a renda não ordena os países: Itália e Grécia têm muitas motos, Reino Unido e Alemanha poucas, com renda parecida." & "</p>",
+			        "contrario", "<p>" & "Não confirma, e o sinal saiu ao contrário: b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1] ), "sem dado", FORMAT ( [Estimativa do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1] ), "sem dado", FORMAT ( [IC inferior do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1] ), "sem dado", FORMAT ( [IC superior do H1], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ", p = "
+			    & "<b>" & IF ( ISBLANK ( [p do H1] ), "sem dado", FORMAT ( [p do H1], "0.00" ) ) & "</b>"
+			    & "), entre "
+			    & "<b>" & FORMAT ( COALESCE ( [n do H1], 0 ), "#,0" ) & "</b>"
+			    & " países." & "</p>"
+			    )
+			    & "<div class='r'>No filtro atual</div>"
+			    & SWITCH (
+			        _r,
+			        "pequeno", "<p>" & "Em "
+			    & "<b>" & COALESCE ( [Recorte da curva (texto)], "sem dado" ) & "</b>"
+			    & ", o filtro deixa "
+			    & "<b>" & FORMAT ( COALESCE ( [Países na curva], 0 ), "#,0" ) & "</b>"
+			    & " países, pouco para descrever uma inclinação." & "</p>",
+			        "sobe", "<p>" & "Em "
+			    & "<b>" & COALESCE ( [Recorte da curva (texto)], "sem dado" ) & "</b>"
+			    & ", com "
+			    & "<b>" & FORMAT ( COALESCE ( [Países na curva], 0 ), "#,0" ) & "</b>"
+			    & " países, a inclinação é "
+			    & "<b>" & IF ( ISBLANK ( [Inclinação no recorte] ), "sem dado", FORMAT ( [Inclinação no recorte], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " e r = "
+			    & "<b>" & IF ( ISBLANK ( [Correlação no recorte] ), "sem dado", FORMAT ( [Correlação no recorte], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ", uma relação "
+			    & "<b>" & COALESCE ( [Força no recorte], "sem dado" ) & "</b>"
+			    & ": no desenho, mais renda vem com mais motos. É descrição, sem teste." & "</p>",
+			        "desce", "<p>" & "Em "
+			    & "<b>" & COALESCE ( [Recorte da curva (texto)], "sem dado" ) & "</b>"
+			    & ", com "
+			    & "<b>" & FORMAT ( COALESCE ( [Países na curva], 0 ), "#,0" ) & "</b>"
+			    & " países, a inclinação é "
+			    & "<b>" & IF ( ISBLANK ( [Inclinação no recorte] ), "sem dado", FORMAT ( [Inclinação no recorte], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " e r = "
+			    & "<b>" & IF ( ISBLANK ( [Correlação no recorte] ), "sem dado", FORMAT ( [Correlação no recorte], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ", uma relação "
+			    & "<b>" & COALESCE ( [Força no recorte], "sem dado" ) & "</b>"
+			    & ": no desenho, mais renda vem com menos motos. É descrição, sem teste." & "</p>"
+			    )
+			    & "</div>"
+		isHidden
+		displayFolder: Conclusões
+		lineageTag: e81680ce-de54-5a8d-947f-636ef6dab91c
+
+	/// Conclusão da página Trajetórias: o painel dentro de cada país e os países escolhidos
+	measure 'html Conclusão trajetórias' =
+			VAR _t =
+			    SWITCH (
+			        TRUE (),
+			        [Confirma do H1_painel], "confirma",
+			        [IC inferior do H1_painel] <= 0 && [IC superior do H1_painel] >= 0, "nulo",
+			        "contrario"
+			    )
+			VAR _k = [Países com trajetória]
+			VAR _p = [Países que perderam motos]
+			VAR _r = SWITCH ( TRUE (), _k = 0, "vazio", _p = 0, "nenhum", _p = _k, "todos", "parte" )
+			RETURN
+			    "<div class='cc'><div class='k'>O que isso quer dizer</div>"
+			    & "<div class='r'>Robustez do H1, pré-registrada</div>"
+			    & SWITCH (
+			        _t,
+			        "confirma", "<p>" & "Dentro de cada país, de 1994 a 2024, b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1_painel] ), "sem dado", FORMAT ( [Estimativa do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1_painel] ), "sem dado", FORMAT ( [IC inferior do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1_painel] ), "sem dado", FORMAT ( [IC superior do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "): os países que enriqueceram perderam motos por habitante." & "</p>",
+			        "nulo", "<p>" & "Dentro de cada país, de 1994 a 2024, b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1_painel] ), "sem dado", FORMAT ( [Estimativa do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1_painel] ), "sem dado", FORMAT ( [IC inferior do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1_painel] ), "sem dado", FORMAT ( [IC superior do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ", p = "
+			    & "<b>" & IF ( ISBLANK ( [p do H1_painel] ), "sem dado", FORMAT ( [p do H1_painel], "0.00" ) ) & "</b>"
+			    & "). Enriquecer não veio junto com perder motos, nem com ganhar: cada país seguiu o seu caminho." & "</p>",
+			        "contrario", "<p>" & "Dentro de cada país, de 1994 a 2024, b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1_painel] ), "sem dado", FORMAT ( [Estimativa do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1_painel] ), "sem dado", FORMAT ( [IC inferior do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1_painel] ), "sem dado", FORMAT ( [IC superior do H1_painel], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "): os países que enriqueceram ganharam motos por habitante." & "</p>"
+			    )
+			    & "<div class='r'>No filtro atual</div>"
+			    & SWITCH (
+			        _r,
+			        "vazio", "<p>" & "Escolha ao menos um país com dois anos de dados no filtro." & "</p>",
+			        "nenhum", "<p>" & "Nenhum dos "
+			    & "<b>" & FORMAT ( COALESCE ( [Países com trajetória], 0 ), "#,0" ) & "</b>"
+			    & " países escolhidos terminou com menos motos por mil habitantes do que começou." & "</p>",
+			        "todos", "<p>" & "Todos os "
+			    & "<b>" & FORMAT ( COALESCE ( [Países com trajetória], 0 ), "#,0" ) & "</b>"
+			    & " países escolhidos terminaram com menos motos por mil habitantes do que começaram." & "</p>",
+			        "parte", "<p>" & "Dos "
+			    & "<b>" & FORMAT ( COALESCE ( [Países com trajetória], 0 ), "#,0" ) & "</b>"
+			    & " países escolhidos, "
+			    & "<b>" & FORMAT ( COALESCE ( [Países que perderam motos], 0 ), "#,0" ) & "</b>"
+			    & " terminaram com menos motos por mil habitantes do que começaram, e os outros com mais, com renda subindo em quase todos." & "</p>"
+			    )
+			    & "</div>"
+		isHidden
+		displayFolder: Conclusões
+		lineageTag: e423429a-f2b1-59af-94fe-fc3a0449b0a8
+
+	/// Conclusão da página Moto ou carro
+	measure 'html Conclusão razão' =
+			VAR _l = [Lugares no gráfico]
+			VAR _u = [UFs no gráfico]
+			VAR _b = [Razão moto/carro do Brasil]
+			VAR _r = SWITCH ( TRUE (), _l = 0, "vazio", ISBLANK ( _b ), IF ( _u > 0, "sembr", "so" ), _u > 0, "ok", "semuf" )
+			RETURN
+			    "<div class='cc'><div class='k'>O que isso quer dizer</div>"
+			    & "<div class='r'>Exploratório: levanta pergunta, não conclui</div>"
+			    & "<p>" & "Entre "
+			    & "<b>" & FORMAT ( COALESCE ( [n do H1_razao], 0 ), "#,0" ) & "</b>"
+			    & " países, na média de 2015 a 2019, b = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H1_razao] ), "sem dado", FORMAT ( [Estimativa do H1_razao], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H1_razao] ), "sem dado", FORMAT ( [IC inferior do H1_razao], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H1_razao] ), "sem dado", FORMAT ( [IC superior do H1_razao], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ", p = "
+			    & "<b>" & IF ( ISBLANK ( [p do H1_razao] ), "sem dado", FORMAT ( [p do H1_razao], "0.00" ) ) & "</b>"
+			    & "). O intervalo passa pelo zero: a troca da moto pelo carro com a renda é pergunta, não resultado." & "</p>"
+			    & "<div class='r'>No filtro atual</div>"
+			    & SWITCH (
+			        _r,
+			        "vazio", "<p>" & "O filtro não deixa país nem UF com razão e renda neste recorte." & "</p>",
+			        "ok", "<p>" & "<b>" & FORMAT ( COALESCE ( [Países com mais motos que carros], 0 ), "#,0" ) & "</b>"
+			    & " dos "
+			    & "<b>" & FORMAT ( COALESCE ( [Países no gráfico], 0 ), "#,0" ) & "</b>"
+			    & " países e "
+			    & "<b>" & FORMAT ( COALESCE ( [UFs com mais motos que carros], 0 ), "#,0" ) & "</b>"
+			    & " das "
+			    & "<b>" & FORMAT ( COALESCE ( [UFs no gráfico], 0 ), "#,0" ) & "</b>"
+			    & " UFs têm mais motos que carros. A maior razão é de "
+			    & "<b>" & COALESCE ( [Lugar com a maior razão], "sem dado" ) & "</b>"
+			    & " ("
+			    & "<b>" & IF ( ISBLANK ( [Maior razão moto/carro] ), "sem dado", FORMAT ( [Maior razão moto/carro], "0.00" ) ) & "</b>"
+			    & " motos por carro); o Brasil tem "
+			    & "<b>" & IF ( ISBLANK ( [Razão moto/carro do Brasil] ), "sem dado", FORMAT ( [Razão moto/carro do Brasil], "0.00" ) ) & "</b>"
+			    & "." & "</p>",
+			        "semuf", "<p>" & "<b>" & FORMAT ( COALESCE ( [Países com mais motos que carros], 0 ), "#,0" ) & "</b>"
+			    & " dos "
+			    & "<b>" & FORMAT ( COALESCE ( [Países no gráfico], 0 ), "#,0" ) & "</b>"
+			    & " países têm mais motos que carros. A maior razão é de "
+			    & "<b>" & COALESCE ( [Lugar com a maior razão], "sem dado" ) & "</b>"
+			    & " ("
+			    & "<b>" & IF ( ISBLANK ( [Maior razão moto/carro] ), "sem dado", FORMAT ( [Maior razão moto/carro], "0.00" ) ) & "</b>"
+			    & " motos por carro); o Brasil tem "
+			    & "<b>" & IF ( ISBLANK ( [Razão moto/carro do Brasil] ), "sem dado", FORMAT ( [Razão moto/carro do Brasil], "0.00" ) ) & "</b>"
+			    & ". A renda das UFs só existe de 2013 a 2023." & "</p>",
+			        "sembr", "<p>" & "<b>" & FORMAT ( COALESCE ( [Países com mais motos que carros], 0 ), "#,0" ) & "</b>"
+			    & " dos "
+			    & "<b>" & FORMAT ( COALESCE ( [Países no gráfico], 0 ), "#,0" ) & "</b>"
+			    & " países e "
+			    & "<b>" & FORMAT ( COALESCE ( [UFs com mais motos que carros], 0 ), "#,0" ) & "</b>"
+			    & " das "
+			    & "<b>" & FORMAT ( COALESCE ( [UFs no gráfico], 0 ), "#,0" ) & "</b>"
+			    & " UFs têm mais motos que carros. A maior razão é de "
+			    & "<b>" & COALESCE ( [Lugar com a maior razão], "sem dado" ) & "</b>"
+			    & " ("
+			    & "<b>" & IF ( ISBLANK ( [Maior razão moto/carro] ), "sem dado", FORMAT ( [Maior razão moto/carro], "0.00" ) ) & "</b>"
+			    & " motos por carro); o Brasil fica fora deste filtro ou recorte." & "</p>",
+			        "so", "<p>" & "<b>" & FORMAT ( COALESCE ( [Países com mais motos que carros], 0 ), "#,0" ) & "</b>"
+			    & " dos "
+			    & "<b>" & FORMAT ( COALESCE ( [Países no gráfico], 0 ), "#,0" ) & "</b>"
+			    & " países têm mais motos que carros. A maior razão é de "
+			    & "<b>" & COALESCE ( [Lugar com a maior razão], "sem dado" ) & "</b>"
+			    & " ("
+			    & "<b>" & IF ( ISBLANK ( [Maior razão moto/carro] ), "sem dado", FORMAT ( [Maior razão moto/carro], "0.00" ) ) & "</b>"
+			    & " motos por carro); o Brasil fica fora deste filtro ou recorte. A renda das UFs só existe de 2013 a 2023." & "</p>"
+			    )
+			    & "</div>"
+		isHidden
+		displayFolder: Conclusões
+		lineageTag: 2bf0cb96-a00f-5632-96fa-b6043feb8e7f
+
+	/// Conclusão da página Brasil por município: o H2 e os quintos de renda do filtro
+	measure 'html Conclusão municípios' =
+			VAR _t =
+			    SWITCH (
+			        TRUE (),
+			        [Confirma do H2], "confirma",
+			        [IC inferior do H2] <= 0 && [IC superior do H2] >= 0, "nulo",
+			        "contrario"
+			    )
+			VAR _np = [Municípios com PIB]
+			VAR _nm = [Municípios no mapa]
+			VAR _r = SWITCH ( TRUE (), _nm = 0, "vazio", _np = 0, "sem_pib", _np < 30, "pequeno", "ok" )
+			RETURN
+			    "<div class='cc'><div class='k'>O que isso quer dizer</div>"
+			    & "<div class='r'>Resultado do estudo, pré-registrado</div>"
+			    & SWITCH (
+			        _t,
+			        "confirma", "<p>" & "Confirma. Em 2022, nos "
+			    & "<b>" & FORMAT ( COALESCE ( [n do H2], 0 ), "#,0" ) & "</b>"
+			    & " municípios, rho = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H2] ), "sem dado", FORMAT ( [Estimativa do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H2] ), "sem dado", FORMAT ( [IC inferior do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H2] ), "sem dado", FORMAT ( [IC superior do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "): quanto maior o PIB per capita, menor a fatia das motos na frota. Já as motos por mil habitantes sobem com a renda (rho = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H2_motos_por_mil] ), "sem dado", FORMAT ( [Estimativa do H2_motos_por_mil], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "): o município rico tem mais motos por pessoa, e ainda mais carros." & "</p>",
+			        "nulo", "<p>" & "Não confirma. Em 2022, nos "
+			    & "<b>" & FORMAT ( COALESCE ( [n do H2], 0 ), "#,0" ) & "</b>"
+			    & " municípios, rho = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H2] ), "sem dado", FORMAT ( [Estimativa do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H2] ), "sem dado", FORMAT ( [IC inferior do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H2] ), "sem dado", FORMAT ( [IC superior do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ")." & "</p>",
+			        "contrario", "<p>" & "Não confirma, com o sinal ao contrário: em 2022, nos "
+			    & "<b>" & FORMAT ( COALESCE ( [n do H2], 0 ), "#,0" ) & "</b>"
+			    & " municípios, rho = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H2] ), "sem dado", FORMAT ( [Estimativa do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " (IC de "
+			    & "<b>" & IF ( ISBLANK ( [IC inferior do H2] ), "sem dado", FORMAT ( [IC inferior do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " a "
+			    & "<b>" & IF ( ISBLANK ( [IC superior do H2] ), "sem dado", FORMAT ( [IC superior do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ")." & "</p>"
+			    )
+			    & "<div class='r'>No filtro atual</div>"
+			    & SWITCH (
+			        _r,
+			        "vazio", "<p>" & "Nenhum município com frota no filtro." & "</p>",
+			        "sem_pib", "<p>" & "O PIB municipal vai até 2023. Em "
+			    & "<b>" & IF ( ISBLANK ( [Ano dos municípios] ), "sem dado", FORMAT ( [Ano dos municípios], "0" ) ) & "</b>"
+			    & ", a participação mediana das motos nos "
+			    & "<b>" & FORMAT ( COALESCE ( [Municípios no mapa], 0 ), "#,0" ) & "</b>"
+			    & " municípios do filtro é "
+			    & "<b>" & IF ( ISBLANK ( [Participação mediana dos municípios] ), "sem dado", FORMAT ( [Participação mediana dos municípios], "0.0 %" ) ) & "</b>"
+			    & "; escolha um ano até 2023 para comparar com a renda." & "</p>",
+			        "pequeno", "<p>" & "O filtro deixa "
+			    & "<b>" & FORMAT ( COALESCE ( [Municípios com PIB], 0 ), "#,0" ) & "</b>"
+			    & " municípios com PIB, pouco para comparar quintos de renda. A participação mediana das motos é "
+			    & "<b>" & IF ( ISBLANK ( [Participação mediana dos municípios] ), "sem dado", FORMAT ( [Participação mediana dos municípios], "0.0 %" ) ) & "</b>"
+			    & "." & "</p>",
+			        "ok", "<p>" & "Em "
+			    & "<b>" & IF ( ISBLANK ( [Ano dos municípios] ), "sem dado", FORMAT ( [Ano dos municípios], "0" ) ) & "</b>"
+			    & ", nos "
+			    & "<b>" & FORMAT ( COALESCE ( [Municípios com PIB], 0 ), "#,0" ) & "</b>"
+			    & " municípios do filtro, o quinto mais pobre tem participação mediana das motos de "
+			    & "<b>" & IF ( ISBLANK ( [Participação mediana no quinto mais pobre] ), "sem dado", FORMAT ( [Participação mediana no quinto mais pobre], "0.0 %" ) ) & "</b>"
+			    & "; o quinto mais rico, "
+			    & "<b>" & IF ( ISBLANK ( [Participação mediana no quinto mais rico] ), "sem dado", FORMAT ( [Participação mediana no quinto mais rico], "0.0 %" ) ) & "</b>"
+			    & ". Spearman no filtro: "
+			    & "<b>" & IF ( ISBLANK ( [Correlação de postos no filtro] ), "sem dado", FORMAT ( [Correlação de postos no filtro], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "." & "</p>"
+			    )
+			    & "</div>"
+		isHidden
+		displayFolder: Conclusões
+		lineageTag: 0f9f5522-4a30-513e-b65a-a7c02541f510
+
+	/// Conclusão da página Recife em foco
+	measure 'html Conclusão recife' =
+			VAR _m = [Crescimento de motos no município]
+			VAR _b = [Crescimento de motos no Brasil]
+			VAR _r = SWITCH ( TRUE (), ISBLANK ( _m ) || ISBLANK ( _b ), "vazio", _m > _b, "acima", "abaixo" )
+			RETURN
+			    "<div class='cc'><div class='k'>O que isso quer dizer</div>"
+			    & "<div class='r'>Descritivo, sem teste (H3 do pré-registro)</div>"
+			    & SWITCH (
+			        _r,
+			        "vazio", "<p>" & "Escolha um município na gaveta de filtros." & "</p>",
+			        "acima", "<p>" & "Em "
+			    & "<b>" & COALESCE ( [Município em foco], "sem dado" ) & "</b>"
+			    & ", as motos foram de "
+			    & "<b>" & FORMAT ( COALESCE ( [Motos no município no primeiro mês], 0 ), "#,0" ) & "</b>"
+			    & " em jan/2013 para "
+			    & "<b>" & FORMAT ( COALESCE ( [Motos no município no último mês], 0 ), "#,0" ) & "</b>"
+			    & " em "
+			    & "<b>" & IF ( ISBLANK ( [Último mês] ), "sem dado", FORMAT ( [Último mês], "mmm/yyyy" ) ) & "</b>"
+			    & " ("
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de motos no município] ), "sem dado", FORMAT ( [Crescimento de motos no município], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & "), mais rápido que no Brasil ("
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de motos no Brasil] ), "sem dado", FORMAT ( [Crescimento de motos no Brasil], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & "). Os automóveis variaram "
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de automóveis no município] ), "sem dado", FORMAT ( [Crescimento de automóveis no município], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & "." & "</p>",
+			        "abaixo", "<p>" & "Em "
+			    & "<b>" & COALESCE ( [Município em foco], "sem dado" ) & "</b>"
+			    & ", as motos foram de "
+			    & "<b>" & FORMAT ( COALESCE ( [Motos no município no primeiro mês], 0 ), "#,0" ) & "</b>"
+			    & " em jan/2013 para "
+			    & "<b>" & FORMAT ( COALESCE ( [Motos no município no último mês], 0 ), "#,0" ) & "</b>"
+			    & " em "
+			    & "<b>" & IF ( ISBLANK ( [Último mês] ), "sem dado", FORMAT ( [Último mês], "mmm/yyyy" ) ) & "</b>"
+			    & " ("
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de motos no município] ), "sem dado", FORMAT ( [Crescimento de motos no município], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & "), mais devagar que no Brasil ("
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de motos no Brasil] ), "sem dado", FORMAT ( [Crescimento de motos no Brasil], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & "). Os automóveis variaram "
+			    & "<b>" & IF ( ISBLANK ( [Crescimento de automóveis no município] ), "sem dado", FORMAT ( [Crescimento de automóveis no município], "+0 %;-0 %;0 %" ) ) & "</b>"
+			    & "." & "</p>"
+			    )
+			    & "<p>" & "Sem marcos de calendário: nenhuma data, como a chegada dos aplicativos, foi conferida em fonte primária, e o painel não atribui a mudança a nenhuma causa." & "</p>"
+			    & "</div>"
+		isHidden
+		displayFolder: Conclusões
+		lineageTag: ea0b8bfc-ab9f-570d-a432-39d2d0f8e142
+
+	/// Resumo do estudo na página Como ler
+	measure 'html Conclusão como ler' =
+			"<div class='cc'><div class='k'>O que isso quer dizer</div>"
+			    & "<div class='r'>Em uma frase</div>"
+			    & "<p>" & "Entre países ricos e de renda média, a renda não ordena a frota de motos (H1, p = "
+			    & "<b>" & IF ( ISBLANK ( [p do H1] ), "sem dado", FORMAT ( [p do H1], "0.00" ) ) & "</b>"
+			    & "). Entre os municípios brasileiros, ordena a fatia das motos na frota (H2, rho = "
+			    & "<b>" & IF ( ISBLANK ( [Estimativa do H2] ), "sem dado", FORMAT ( [Estimativa do H2], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & "): onde a renda é menor, a moto pesa mais. Os dois resultados são associação, não causa." & "</p>"
+			    & "</div>"
+		isHidden
+		displayFolder: Conclusões
+		lineageTag: 68705aec-0cd6-54ae-bb61-e88ef93c4af0
+
+	/// Rodapé de leitura do gráfico curva
+	measure '_rodapé curva' =
+			"<div class='rd'><span class='c'>Como ler este gráfico. </span>"
+			    & "Cada ponto é um país, nos dois eixos em escala log. O tracejado é a reta do teste H1: se a renda ordenasse os países, os pontos se juntariam em volta de uma reta que desce. Neste recorte, a inclinação é "
+			    & "<b>" & IF ( ISBLANK ( [Inclinação no recorte] ), "sem dado", FORMAT ( [Inclinação no recorte], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & " com "
+			    & "<b>" & FORMAT ( COALESCE ( [Países na curva], 0 ), "#,0" ) & "</b>"
+			    & " países. Clique num país para ver os números no placar."
+			    & "</div>"
+		isHidden
+		displayFolder: Rodapés
+		lineageTag: a7672b65-d5f8-5a01-83f0-7acef00b67e6
+
+	/// Rodapé de leitura do gráfico floresta_h1
+	measure '_rodapé floresta_h1' =
+			"<div class='rd'><span class='c'>Como ler este gráfico. </span>"
+			    & "Quadrado preto: o teste principal; branco: robustez e exploratório. A linha é o intervalo de 95 %: se ele cruza o zero, os dados não descartam ausência de relação. Fixos, não mudam com filtros."
+			    & "</div>"
+		isHidden
+		displayFolder: Rodapés
+		lineageTag: 61379f25-ca97-53f6-bddc-ce8ed6069f51
+
+	/// Rodapé de leitura do gráfico trajetorias
+	measure '_rodapé trajetorias' =
+			"<div class='rd'><span class='c'>Como ler este gráfico. </span>"
+			    & "Uma linha por país escolhido na gaveta de filtros. Linha que desce: o país perdeu motos por habitante. "
+			    & "<b>" & FORMAT ( COALESCE ( [Países que perderam motos], 0 ), "#,0" ) & "</b>"
+			    & " dos "
+			    & "<b>" & FORMAT ( COALESCE ( [Países com trajetória], 0 ), "#,0" ) & "</b>"
+			    & " países terminaram abaixo do primeiro ano."
+			    & "</div>"
+		isHidden
+		displayFolder: Rodapés
+		lineageTag: 91186f2e-3100-5184-bc6c-a7eac7c64a1a
+
+	/// Rodapé de leitura do gráfico caminhos
+	measure '_rodapé caminhos' =
+			"<div class='rd'><span class='c'>Como ler este gráfico. </span>"
+			    & "O mesmo país ao longo dos anos, agora com a renda no eixo horizontal: o caminho vai da esquerda para a direita quando o país enriquece. Caminho que sobe é país que enriqueceu e ganhou motos."
+			    & "</div>"
+		isHidden
+		displayFolder: Rodapés
+		lineageTag: f07acbe3-0fb2-57c1-81fc-5b387d05bb8a
+
+	/// Rodapé de leitura do gráfico razao
+	measure '_rodapé razao' =
+			"<div class='rd'><span class='c'>Como ler este gráfico. </span>"
+			    & "Círculos são países; quadrados, UFs, com a renda convertida em PPC. Acima da linha do 1 há mais motos que carros: "
+			    & "<b>" & FORMAT ( COALESCE ( [Países com mais motos que carros], 0 ), "#,0" ) & "</b>"
+			    & " países e "
+			    & "<b>" & FORMAT ( COALESCE ( [UFs com mais motos que carros], 0 ), "#,0" ) & "</b>"
+			    & " UFs neste recorte."
+			    & "</div>"
+		isHidden
+		displayFolder: Rodapés
+		lineageTag: fce01ebf-c250-54f4-8cb9-c55202393713
+
+	/// Rodapé de leitura do gráfico mapa
+	measure '_rodapé mapa' =
+			"<div class='rd'><span class='c'>Como ler este gráfico. </span>"
+			    & "Cada ponto é o centro de um município, mais escuro onde a moto pesa mais na frota. A mediana do filtro é "
+			    & "<b>" & IF ( ISBLANK ( [Participação mediana dos municípios] ), "sem dado", FORMAT ( [Participação mediana dos municípios], "0.0 %" ) ) & "</b>"
+			    & ". Passe o mouse para ver o município."
+			    & "</div>"
+		isHidden
+		displayFolder: Rodapés
+		lineageTag: 4886958d-1bc1-54f7-bdce-ae50627d8ac8
+
+	/// Rodapé de leitura do gráfico dispersao_municipios
+	measure '_rodapé dispersao_municipios' =
+			"<div class='rd'><span class='c'>Como ler este gráfico. </span>"
+			    & "Cada ponto é um município; a linha preta é a tendência. Se ela desce, a moto pesa menos onde o PIB per capita é maior. Spearman no filtro: "
+			    & "<b>" & IF ( ISBLANK ( [Correlação de postos no filtro] ), "sem dado", FORMAT ( [Correlação de postos no filtro], "+0.00;-0.00;0.00" ) ) & "</b>"
+			    & ". O PIB municipal vai até 2023."
+			    & "</div>"
+		isHidden
+		displayFolder: Rodapés
+		lineageTag: 49f7a1df-e033-5800-8352-b95f1d068c29
+
+	/// Rodapé de leitura do gráfico frota_municipio
+	measure '_rodapé frota_municipio' =
+			"<div class='rd'><span class='c'>Como ler este gráfico. </span>"
+			    & "Motos e automóveis registrados em "
+			    & "<b>" & COALESCE ( [Município em foco], "sem dado" ) & "</b>"
+			    & ", mês a mês. Hoje são "
+			    & "<b>" & IF ( ISBLANK ( [Motos por automóvel no município no último mês] ), "sem dado", FORMAT ( [Motos por automóvel no município no último mês], "0.00" ) ) & "</b>"
+			    & " motos por automóvel."
+			    & "</div>"
+		isHidden
+		displayFolder: Rodapés
+		lineageTag: 53b99672-3be0-5fb1-82ba-392c66f32e06
+
+	/// Rodapé de leitura do gráfico indices
+	measure '_rodapé indices' =
+			"<div class='rd'><span class='c'>Como ler este gráfico. </span>"
+			    & "Todas as linhas começam em 100 em jan/2013, para comparar o ritmo. Linha contínua: motos; tracejada: automóveis. Amarelo é o município; preto, a UF; cinza, o Brasil."
+			    & "</div>"
+		isHidden
+		displayFolder: Rodapés
+		lineageTag: bd69a4cc-2a92-51bd-b266-665d17951a23
+
+	/// Brasil em dez/2014 pela Senatran
+	measure 'Motos por mil do Brasil na Senatran em 2014' = CALCULATE ( MAX ( 'Brasil nas duas fontes'[motos_por_mil] ), REMOVEFILTERS (), 'Brasil nas duas fontes'[ano] = 2014, 'Brasil nas duas fontes'[fonte_frota] = "Senatran" )
+		formatString: #,0.0
+		displayFolder: Países
+		lineageTag: 963d3d30-08a7-549d-9d7f-ddfa310e1345
+
+	/// Brasil em dez/2014 pela ITF
+	measure 'Motos por mil do Brasil no ITF em 2014' = CALCULATE ( MAX ( 'Brasil nas duas fontes'[motos_por_mil] ), REMOVEFILTERS (), 'Brasil nas duas fontes'[ano] = 2014, 'Brasil nas duas fontes'[fonte_frota] = "ITF" )
+		formatString: #,0.0
+		displayFolder: Países
+		lineageTag: b1d69078-c5ed-5f38-8ae5-c580620d99a4
+
+	/// Texto do botão de filtros com a contagem ativa
+	measure 'Filtros · botão' =
+			VAR _n =
+			    INT ( ISFILTERED ( 'Países'[Destaque] ) )
+			    + INT ( ISFILTERED ( 'Países'[Grupo de renda] ) )
+			    + INT ( ISFILTERED ( 'Lugares'[Lugar] ) )
+			    + INT ( ISFILTERED ( 'Municípios'[Região] ) )
+			    + INT ( ISFILTERED ( 'Municípios'[UF] ) )
+			RETURN
+			    IF ( _n = 0, "Filtros", "Filtros · " & _n )
+		isHidden
+		displayFolder: Apoio
+		lineageTag: 727ad5a1-45a6-5200-87a5-e3fee8507939
+
+	column _
+		dataType: string
+		isHidden
+		lineageTag: 55457f13-6cd7-596d-a8a4-8d3fd9557146
+		summarizeBy: none
+		sourceColumn: _
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [#"_" = text], {})
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table

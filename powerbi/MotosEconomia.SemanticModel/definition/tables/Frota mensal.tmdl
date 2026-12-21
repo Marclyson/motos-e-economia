@@ -1,0 +1,77 @@
+/// Frota da Senatran por município e mês, jan/2013 a out/2026 (gold/gold_frota_municipio_mes)
+table 'Frota mensal'
+	isHidden
+	lineageTag: e5e4a4af-1701-5268-9881-6da2c4a69071
+
+	/// Vazio nas linhas MUNICIPIO NAO INFORMADO
+	column codigo_ibge
+		dataType: int64
+		isHidden
+		lineageTag: 33df53ab-046e-5cc0-84d0-b7452d60b4e3
+		summarizeBy: none
+		sourceColumn: codigo_ibge
+
+	column uf
+		dataType: string
+		isHidden
+		lineageTag: 6f656d39-117d-5c9c-bab2-0855165ca6c3
+		summarizeBy: none
+		sourceColumn: uf
+
+	column data
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: bef28e14-6913-5eb3-8487-9a57a42b65af
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Motocicleta + motoneta
+	column motos
+		dataType: int64
+		isHidden
+		lineageTag: 8f043130-b96b-5a9b-883b-14366502ebb6
+		summarizeBy: none
+		sourceColumn: motos
+
+	column ciclomotor
+		dataType: int64
+		isHidden
+		lineageTag: a4ac5112-df20-5a76-a705-1b26e5569087
+		summarizeBy: none
+		sourceColumn: ciclomotor
+
+	column automoveis
+		dataType: int64
+		isHidden
+		lineageTag: 9ceb7c0c-9f39-5235-949a-b1a35581ee2b
+		summarizeBy: none
+		sourceColumn: automoveis
+
+	column carros
+		dataType: int64
+		isHidden
+		lineageTag: 9ee75867-6f8b-507d-9148-34f3608d4a17
+		summarizeBy: none
+		sourceColumn: carros
+
+	column total
+		dataType: int64
+		isHidden
+		lineageTag: 96166404-8920-5f35-9760-0b74e76806d5
+		summarizeBy: none
+		sourceColumn: total
+
+	partition 'Frota mensal' = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "gold_frota_municipio_mes.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"codigo_ibge", "uf", "data", "motos", "ciclomotor", "automoveis", "carros", "total"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"codigo_ibge", Int64.Type}, {"uf", type text}, {"data", type date}, {"motos", Int64.Type}, {"ciclomotor", Int64.Type}, {"automoveis", Int64.Type}, {"carros", Int64.Type}, {"total", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

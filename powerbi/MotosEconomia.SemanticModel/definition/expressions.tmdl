@@ -1,0 +1,6 @@
+/// Pasta com os Parquet da camada gold (python -m mee.exportar grava em gold/)
+expression PastaGold = "C:\repo\motos-e-economia\gold\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 0fcf5837-3ff1-578b-a84b-68ae787a9ed6
+
+	annotation PBI_ResultType = Text
+

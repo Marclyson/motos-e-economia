@@ -1,0 +1,65 @@
+/// Os 48 países do teste H1, com a média de 2015 a 2019 (gold/amostra_h1)
+table 'Amostra do H1'
+	isHidden
+	lineageTag: 8b6f22a3-9c8c-5496-8a51-75d8fbd00b35
+
+	column iso3
+		dataType: string
+		isHidden
+		lineageTag: d4c2741c-5b45-50f4-a0df-5314f786db67
+		summarizeBy: none
+		sourceColumn: iso3
+
+	column n_anos
+		dataType: int64
+		isHidden
+		lineageTag: d792107f-c410-5bbb-a48a-2830431713c7
+		summarizeBy: none
+		sourceColumn: n_anos
+
+	column motos_media
+		dataType: double
+		isHidden
+		lineageTag: 84504d55-0346-5044-b78a-c52e5940c7a0
+		summarizeBy: none
+		sourceColumn: motos_media
+
+	column carros_media
+		dataType: double
+		isHidden
+		lineageTag: 4d848b73-0159-52bc-99ae-fdfbc8ebb9f9
+		summarizeBy: none
+		sourceColumn: carros_media
+
+	column pib_media
+		dataType: double
+		isHidden
+		lineageTag: 5abfacff-f9ca-53eb-877b-7ebaf3842fdd
+		summarizeBy: none
+		sourceColumn: pib_media
+
+	column populacao_media
+		dataType: double
+		isHidden
+		lineageTag: 0c105d3a-33b8-5277-8165-6105b4d6567b
+		summarizeBy: none
+		sourceColumn: populacao_media
+
+	column quebra
+		dataType: boolean
+		isHidden
+		lineageTag: 6483690a-86bc-5379-9e7f-9c9c5cf4b6b2
+		summarizeBy: none
+		sourceColumn: quebra
+
+	partition 'Amostra do H1' = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "amostra_h1.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"iso3", "n_anos", "motos_media", "carros_media", "pib_media", "populacao_media", "quebra"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"iso3", type text}, {"n_anos", Int64.Type}, {"motos_media", type number}, {"carros_media", type number}, {"pib_media", type number}, {"populacao_media", type number}, {"quebra", type logical}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

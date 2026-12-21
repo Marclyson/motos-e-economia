@@ -1,0 +1,56 @@
+/// Código curto, rótulo e ordem de cada teste do pré-registro
+table 'Rótulos dos testes'
+	lineageTag: 093221fd-29da-5189-995c-c732ddb4c5f8
+
+	column teste_gold
+		dataType: string
+		isKey
+		isHidden
+		lineageTag: ca3a0347-5612-54ee-8d12-58ce051b4839
+		summarizeBy: none
+		sourceColumn: teste_gold
+
+	column codigo
+		dataType: string
+		isHidden
+		lineageTag: bc83e297-ce27-5372-a0ac-f9a1aef8a6dc
+		summarizeBy: none
+		sourceColumn: codigo
+
+	column Teste
+		dataType: string
+		lineageTag: a81dcc15-994c-5b94-91a8-590fe0976d67
+		summarizeBy: none
+		sourceColumn: Teste
+		sortByColumn: ordem_teste
+
+	column ordem_teste
+		dataType: int64
+		isHidden
+		lineageTag: 922bd55b-3af4-58a5-96aa-6fbd1a876893
+		summarizeBy: none
+		sourceColumn: ordem_teste
+
+	partition 'Rótulos dos testes' = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [#"teste_gold" = text, #"codigo" = text, #"Teste" = text, #"ordem_teste" = (Int64.Type)],
+				        {
+				        {"Motos vs PIB per capita (países, média 2015-2019)", "H1", "H1: motos × renda, países", 1},
+				        {"Spearman entre motos_media e pib_media (mesma amostra)", "H1_spearman", "Spearman, mesma amostra", 2},
+				        {"Sem países com quebra de série (status_motos = B em 2015-2019)", "H1_sem_quebra", "Sem países com quebra de série", 3},
+				        {"Painel 1994-2024, efeitos país e ano, erro agrupado por país", "H1_painel", "Dentro de cada país, 1994-2024", 4},
+				        {"Termo quadrático de ln(PIB per capita)", "H1_quadratico", "Termo quadrático da renda", 5},
+				        {"ln(motos_media / carros_media) contra ln(pib_media)", "H1_razao", "Razão moto/carro × renda", 6},
+				        {"Principal com urbanização e ln(densidade) como controles", "H1_controles", "Com urbanização e densidade", 7},
+				        {"Spearman participação motos vs PIB per capita (municípios 2022)", "H2", "H2: participação × renda, municípios", 8},
+				        {"Participação vs ln(PIB per capita) com dummies de UF", "H2_uf", "Dentro de cada UF", 9},
+				        {"Sem o 1% menor e o 1% maior PIB per capita municipal", "H2_sem_extremos", "Sem o 1 % de cada ponta", 10},
+				        {"Spearman motos_por_mil vs PIB per capita (bootstrap igual)", "H2_motos_por_mil", "Motos por mil hab. × renda", 11}
+				        })
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table

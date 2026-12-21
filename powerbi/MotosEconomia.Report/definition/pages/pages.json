@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "curva",
+    "trajetorias",
+    "razao",
+    "municipios",
+    "recife",
+    "como_ler",
+    "dica_pais",
+    "dica_municipio"
+  ],
+  "activePageName": "curva"
+}

@@ -1,0 +1,93 @@
+/// Resultado dos 11 testes do pré-registro, fixos (gold/resultado_testes)
+table Testes
+	isHidden
+	lineageTag: d88cc62a-b902-57be-808d-8708ef2434e1
+
+	column hipotese
+		dataType: string
+		isHidden
+		lineageTag: 4c7e1ca7-55d1-5d5b-af95-6df6a31acbbb
+		summarizeBy: none
+		sourceColumn: hipotese
+
+	column teste
+		dataType: string
+		isHidden
+		lineageTag: 3954ede3-af8c-5c59-a2cc-532a25d607c5
+		summarizeBy: none
+		sourceColumn: teste
+
+	column rotulo
+		dataType: string
+		isHidden
+		lineageTag: f7ad0630-0b7d-55e7-8851-20fe1ba3bd0e
+		summarizeBy: none
+		sourceColumn: rotulo
+
+	column estatistica
+		dataType: string
+		isHidden
+		lineageTag: f05d9218-1298-5146-bc25-5983e12dcb43
+		summarizeBy: none
+		sourceColumn: estatistica
+
+	column valor
+		dataType: double
+		isHidden
+		lineageTag: 3a8f1d2a-d69f-57b9-a77f-710e87907698
+		summarizeBy: none
+		sourceColumn: valor
+
+	column ic_inf
+		dataType: double
+		isHidden
+		lineageTag: 53e465d6-09a1-5bc6-bcdf-6a4c46b39e5c
+		summarizeBy: none
+		sourceColumn: ic_inf
+
+	column ic_sup
+		dataType: double
+		isHidden
+		lineageTag: 02967735-9952-5109-92f9-a0c6b0233807
+		summarizeBy: none
+		sourceColumn: ic_sup
+
+	column p
+		dataType: double
+		isHidden
+		lineageTag: 23235a69-1680-5e69-80ec-c5a33cdc1789
+		summarizeBy: none
+		sourceColumn: p
+
+	column n
+		dataType: int64
+		isHidden
+		lineageTag: fedca056-4615-5311-a659-4b98cff1835a
+		summarizeBy: none
+		sourceColumn: n
+
+	column sinal_esperado
+		dataType: string
+		isHidden
+		lineageTag: ecbdf8d2-7d05-5cca-9d2a-209f44b5959b
+		summarizeBy: none
+		sourceColumn: sinal_esperado
+
+	column confirma
+		dataType: boolean
+		isHidden
+		lineageTag: eac2efb7-cc4b-57e9-a42b-dbdcedb846f3
+		summarizeBy: none
+		sourceColumn: confirma
+
+	partition Testes = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaGold & "resultado_testes.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"hipotese", "teste", "rotulo", "estatistica", "valor", "ic_inf", "ic_sup", "p", "n", "sinal_esperado", "confirma"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"hipotese", type text}, {"teste", type text}, {"rotulo", type text}, {"estatistica", type text}, {"valor", type number}, {"ic_inf", type number}, {"ic_sup", type number}, {"p", type number}, {"n", Int64.Type}, {"sinal_esperado", type text}, {"confirma", type logical}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

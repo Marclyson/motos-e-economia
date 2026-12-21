@@ -1,0 +1,106 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "tour_cu",
+      "displayName": "Tour – A curva",
+      "children": [
+        "tour_cu_off",
+        "tour_cu_1",
+        "tour_cu_2",
+        "tour_cu_3",
+        "tour_cu_4"
+      ]
+    },
+    {
+      "name": "tour_tr",
+      "displayName": "Tour – Trajetórias",
+      "children": [
+        "tour_tr_off",
+        "tour_tr_1",
+        "tour_tr_2",
+        "tour_tr_3"
+      ]
+    },
+    {
+      "name": "tour_ra",
+      "displayName": "Tour – Moto ou carro",
+      "children": [
+        "tour_ra_off",
+        "tour_ra_1",
+        "tour_ra_2",
+        "tour_ra_3"
+      ]
+    },
+    {
+      "name": "tour_mu",
+      "displayName": "Tour – Municípios",
+      "children": [
+        "tour_mu_off",
+        "tour_mu_1",
+        "tour_mu_2",
+        "tour_mu_3"
+      ]
+    },
+    {
+      "name": "tour_re",
+      "displayName": "Tour – Recife",
+      "children": [
+        "tour_re_off",
+        "tour_re_1",
+        "tour_re_2",
+        "tour_re_3"
+      ]
+    },
+    {
+      "name": "tour_cl",
+      "displayName": "Tour – Como ler",
+      "children": [
+        "tour_cl_off",
+        "tour_cl_1",
+        "tour_cl_2",
+        "tour_cl_3"
+      ]
+    },
+    {
+      "name": "filtros_cu",
+      "displayName": "Filtros – curva",
+      "children": [
+        "filtros_cu_abrir",
+        "filtros_cu_fechar"
+      ]
+    },
+    {
+      "name": "filtros_tr",
+      "displayName": "Filtros – trajetorias",
+      "children": [
+        "filtros_tr_abrir",
+        "filtros_tr_fechar"
+      ]
+    },
+    {
+      "name": "filtros_ra",
+      "displayName": "Filtros – razao",
+      "children": [
+        "filtros_ra_abrir",
+        "filtros_ra_fechar"
+      ]
+    },
+    {
+      "name": "filtros_mu",
+      "displayName": "Filtros – municipios",
+      "children": [
+        "filtros_mu_abrir",
+        "filtros_mu_fechar"
+      ]
+    },
+    {
+      "name": "filtros_re",
+      "displayName": "Filtros – recife",
+      "children": [
+        "filtros_re_abrir",
+        "filtros_re_fechar"
+      ]
+    }
+  ]
+}

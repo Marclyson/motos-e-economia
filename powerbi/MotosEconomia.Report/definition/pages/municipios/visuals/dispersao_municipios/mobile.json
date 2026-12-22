@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 1540,
+    "z": 19000,
+    "width": 308.0,
+    "height": 300,
+    "tabOrder": 19000
+  },
+  "objects": {
+    "vega": [
+      {
+        "properties": {
+          "jsonSpec": {
+            "expr": {
+              "Literal": {
+                "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"transform\": [\n    {\n      \"filter\": \"isValid(datum[''PIB per capita municipal'']) && isValid(datum[''Participação das motos'']) && datum[''PIB per capita municipal''] > 0\"\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"circle\",\n        \"size\": 10\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"PIB per capita municipal\",\n          \"type\": \"quantitative\",\n          \"title\": \"PIB per capita municipal (R$ correntes, escala log)\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"axis\": {\n            \"values\": [\n              5000,\n              10000,\n              20000,\n              50000,\n              100000,\n              200000\n            ],\n            \"format\": \"~s\"\n          }\n        },\n        \"y\": {\n          \"field\": \"Participação das motos\",\n          \"type\": \"quantitative\",\n          \"title\": \"Participação das motos na frota\",\n          \"axis\": {\n            \"format\": \".0%\"\n          }\n        },\n        \"color\": {\n          \"value\": \"#A19F9D\"\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.09\n            },\n            {\n              \"test\": \"datum[''Participação das motos__highlightStatus''] == ''off''\",\n              \"value\": 0.09\n            }\n          ],\n          \"value\": 0.45\n        }\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"loess\": \"Participação das motos\",\n          \"on\": \"PIB per capita municipal\",\n          \"as\": [\n            \"PIB per capita municipal_suave\",\n            \"Participação das motos_suave\"\n          ]\n        }\n      ],\n      \"mark\": {\n        \"type\": \"line\",\n        \"color\": \"#191919\",\n        \"strokeWidth\": 2.5\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"PIB per capita municipal_suave\",\n          \"type\": \"quantitative\",\n          \"title\": \"PIB per capita municipal (R$ correntes, escala log)\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"axis\": {\n            \"values\": [\n              5000,\n              10000,\n              20000,\n              50000,\n              100000,\n              200000\n            ],\n            \"format\": \"~s\"\n          }\n        },\n        \"y\": {\n          \"field\": \"Participação das motos_suave\",\n          \"type\": \"quantitative\",\n          \"title\": \"Participação das motos na frota\",\n          \"axis\": {\n            \"format\": \".0%\"\n          }\n        }\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum[''Município (UF)''] == ''Recife (PE)''\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"circle\",\n        \"color\": \"#F2C811\",\n        \"size\": 90\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"PIB per capita municipal\",\n          \"type\": \"quantitative\",\n          \"title\": \"PIB per capita municipal (R$ correntes, escala log)\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"axis\": {\n            \"values\": [\n              5000,\n              10000,\n              20000,\n              50000,\n              100000,\n              200000\n            ],\n            \"format\": \"~s\"\n          }\n        },\n        \"y\": {\n          \"field\": \"Participação das motos\",\n          \"type\": \"quantitative\",\n          \"title\": \"Participação das motos na frota\",\n          \"axis\": {\n            \"format\": \".0%\"\n          }\n        }\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum[''Município (UF)''] == ''Recife (PE)''\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"text\": \"Recife\",\n        \"fontSize\": 10,\n        \"color\": \"#191919\",\n        \"align\": \"left\",\n        \"dx\": 5\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"PIB per capita municipal\",\n          \"type\": \"quantitative\",\n          \"title\": \"PIB per capita municipal (R$ correntes, escala log)\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"axis\": {\n            \"values\": [\n              5000,\n              10000,\n              20000,\n              50000,\n              100000,\n              200000\n            ],\n            \"format\": \"~s\"\n          }\n        },\n        \"y\": {\n          \"field\": \"Participação das motos\",\n          \"type\": \"quantitative\",\n          \"title\": \"Participação das motos na frota\",\n          \"axis\": {\n            \"format\": \".0%\"\n          }\n        }\n      }\n    }\n  ],\n  \"width\": 284,\n  \"height\": 246\n}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualContainerObjects": {
+    "title": [
+      {
+        "properties": {
+          "text": {
+            "expr": {
+              "Literal": {
+                "Value": "'Fatia das motos e PIB per capita'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

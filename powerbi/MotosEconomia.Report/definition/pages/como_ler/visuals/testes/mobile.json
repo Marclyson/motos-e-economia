@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 544,
+    "z": 12000,
+    "width": 308.0,
+    "height": 440,
+    "tabOrder": 12000
+  },
+  "objects": {
+    "stylesheet": [
+      {
+        "properties": {
+          "stylesheet": {
+            "expr": {
+              "Literal": {
+                "Value": "'*{font-family:''Segoe UI'',''Open Sans'',sans-serif;box-sizing:border-box}html,body{margin:0;overflow:hidden}.vazio{font-size:12px;color:#8A8886}\n.tit{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#967100;font-weight:700;margin:8px 0 3px 0}\n.tit:first-child{margin-top:0}\np,li{font-size:12px;line-height:1.45;color:#323130;margin:0 0 6px 0}\nul{margin:0 0 4px 0;padding-left:16px}b{color:#191919}\na{color:#191919;text-decoration:underline;text-decoration-color:#F2C811}\ntable{border-collapse:collapse;width:100%}\nth{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#8A8886;text-align:left;font-weight:600;border-bottom:1px solid #E1DFDD;padding:3px 6px}\ntd{font-size:11px;color:#323130;border-bottom:1px solid #EDEBE9;padding:3px 6px;vertical-align:top}\ntd.n,th.n{text-align:right;font-variant-numeric:tabular-nums}\ntr.pr td{font-weight:700;color:#191919}\n.ex td,.ex th{padding:2px 6px;white-space:nowrap}.ex td{font-size:11px;line-height:1.25}.ex td:first-child{white-space:normal}\n.cols{column-count:2;column-gap:28px;column-fill:auto;height:calc(100vh - 2px)}.cols .tit{break-after:avoid}.cols p{break-inside:avoid-column}\n.aviso{border-left:3px solid #F2C811;background:#FBF8EC;padding:6px 10px;font-size:11px;color:#323130;margin-top:8px;line-height:1.4}\np,li{font-size:11px;line-height:1.4;margin:0 0 5px 0}.tit{margin:6px 0 2px 0}.tit:first-child{margin-top:0}\n.ex td,.ex th{padding:1px 5px}.ex td{font-size:10.5px;line-height:1.3}\n.cols{column-gap:20px}\n.ex tr>*:nth-child(3),.ex tr>*:nth-child(7){display:none}.ex td,.ex th{white-space:normal;padding:2px 3px}.ex td{font-size:10px}\nhtml,body{overflow:hidden!important;margin:0}::-webkit-scrollbar{display:none}*{scrollbar-width:none}.os-scrollbar{display:none!important}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualContainerObjects": {
+    "title": [
+      {
+        "properties": {
+          "text": {
+            "expr": {
+              "Literal": {
+                "Value": "'Os testes do pré-registro'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

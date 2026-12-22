@@ -1,0 +1,678 @@
+{
+  "margem": 8,
+  "espaco": 8,
+  "faixa": "faixa",
+  "gaveta": "filtros_gaveta",
+  "paginas": {
+    "curva": [
+      [
+        {
+          "visual": "nav_curva",
+          "altura": 30,
+          "na_faixa": true,
+          "marcador": "nav_ativa"
+        },
+        {
+          "visual": "nav_trajetorias",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_razao",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "nav_municipios",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_recife",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_como_ler",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "secao",
+          "altura": 32,
+          "na_faixa": true
+        },
+        {
+          "visual": "filtros_botao",
+          "altura": 32,
+          "largura": 110,
+          "na_faixa": true
+        }
+      ],
+      {
+        "visual": "titulo",
+        "altura": 96,
+        "na_faixa": true
+      },
+      {
+        "visual": "contexto",
+        "altura": 52,
+        "na_faixa": true
+      },
+      {
+        "visual": "placar",
+        "altura": 176,
+        "na_faixa": true,
+        "css": ".pl{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:8px}.k{min-height:76px}"
+      },
+      {
+        "visual": "leitura",
+        "altura": 76
+      },
+      {
+        "visual": "conclusao",
+        "altura": 330
+      },
+      {
+        "visual": "curva",
+        "altura": 340,
+        "rodape": 130,
+        "titulo": "Motos por mil hab. e renda"
+      },
+      {
+        "visual": "floresta_h1",
+        "altura": 340,
+        "rodape": 110,
+        "titulo": "H1 e as robustezes",
+        "spec": {
+          "mesclar": {
+            "encoding": {
+              "y": {
+                "axis": {
+                  "labelAlign": "left",
+                  "labelPadding": 0,
+                  "labelOffset": -13,
+                  "domain": false
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "trajetorias": [
+      [
+        {
+          "visual": "nav_curva",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_trajetorias",
+          "altura": 30,
+          "na_faixa": true,
+          "marcador": "nav_ativa"
+        },
+        {
+          "visual": "nav_razao",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "nav_municipios",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_recife",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_como_ler",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "secao",
+          "altura": 32,
+          "na_faixa": true
+        },
+        {
+          "visual": "filtros_botao",
+          "altura": 32,
+          "largura": 110,
+          "na_faixa": true
+        }
+      ],
+      {
+        "visual": "titulo",
+        "altura": 96,
+        "na_faixa": true
+      },
+      {
+        "visual": "contexto",
+        "altura": 52,
+        "na_faixa": true
+      },
+      {
+        "visual": "placar",
+        "altura": 176,
+        "na_faixa": true,
+        "css": ".pl{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:8px}.k{min-height:76px}"
+      },
+      {
+        "visual": "leitura",
+        "altura": 76
+      },
+      {
+        "visual": "conclusao",
+        "altura": 330
+      },
+      {
+        "visual": "trajetorias",
+        "altura": 340,
+        "rodape": 110,
+        "titulo": "Motos por mil hab., 1994 a 2025",
+        "spec": {
+          "mesclar": {
+            "layer": {
+              "#0": {
+                "encoding": {
+                  "x": {
+                    "scale": {
+                      "domain": [
+                        1994,
+                        2044
+                      ]
+                    }
+                  }
+                }
+              },
+              "#1": {
+                "encoding": {
+                  "x": {
+                    "scale": {
+                      "domain": [
+                        1994,
+                        2044
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "visual": "caminhos",
+        "altura": 300,
+        "rodape": 130,
+        "titulo": "Renda (x) × motos por mil (y), log",
+        "spec": {
+          "mesclar": {
+            "autosize": {
+              "type": "fit",
+              "contains": "padding"
+            },
+            "padding": {
+              "left": 4,
+              "top": 12,
+              "bottom": 8,
+              "right": 64
+            },
+            "layer": {
+              "#0": {
+                "encoding": {
+                  "x": {
+                    "title": "",
+                    "axis": {
+                      "values": null,
+                      "tickCount": 3,
+                      "labelFlush": true,
+                      "labelOverlap": true
+                    }
+                  },
+                  "y": {
+                    "title": "",
+                    "axis": {
+                      "values": null,
+                      "tickCount": 4,
+                      "labelFlush": true,
+                      "labelOverlap": true
+                    }
+                  }
+                }
+              },
+              "#1": {
+                "encoding": {
+                  "x": {
+                    "title": "",
+                    "axis": {
+                      "values": null,
+                      "tickCount": 3,
+                      "labelFlush": true,
+                      "labelOverlap": true
+                    }
+                  },
+                  "y": {
+                    "title": "",
+                    "axis": {
+                      "values": null,
+                      "tickCount": 4,
+                      "labelFlush": true,
+                      "labelOverlap": true
+                    }
+                  }
+                },
+                "transform": [
+                  {
+                    "joinaggregate": [
+                      {
+                        "op": "distinct",
+                        "field": "País",
+                        "as": "n_paises"
+                      }
+                    ]
+                  },
+                  {
+                    "filter": "datum.n_paises <= 8 && datum['Ano'] == datum.ultimo"
+                  },
+                  {
+                    "calculate": "datum['País']",
+                    "as": "rotulo"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "razao": [
+      [
+        {
+          "visual": "nav_curva",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_trajetorias",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_razao",
+          "altura": 30,
+          "na_faixa": true,
+          "marcador": "nav_ativa"
+        }
+      ],
+      [
+        {
+          "visual": "nav_municipios",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_recife",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_como_ler",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "secao",
+          "altura": 32,
+          "na_faixa": true
+        },
+        {
+          "visual": "filtros_botao",
+          "altura": 32,
+          "largura": 110,
+          "na_faixa": true
+        }
+      ],
+      {
+        "visual": "titulo",
+        "altura": 96,
+        "na_faixa": true
+      },
+      {
+        "visual": "contexto",
+        "altura": 52,
+        "na_faixa": true
+      },
+      {
+        "visual": "placar",
+        "altura": 176,
+        "na_faixa": true,
+        "css": ".pl{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:8px}.k{min-height:76px}"
+      },
+      {
+        "visual": "leitura",
+        "altura": 76
+      },
+      {
+        "visual": "conclusao",
+        "altura": 360
+      },
+      {
+        "visual": "razao",
+        "altura": 380,
+        "rodape": 120,
+        "titulo": "Motos por carro e renda",
+        "spec": {
+          "mesclar": {
+            "layer": {
+              "#1": {
+                "encoding": {
+                  "text": {
+                    "value": "acima: mais motos"
+                  }
+                }
+              },
+              "#2": {
+                "encoding": {
+                  "x": {
+                    "title": "PIB per capita PPC (log)"
+                  },
+                  "color": {
+                    "legend": {
+                      "columns": 2
+                    }
+                  }
+                }
+              },
+              "#3": {
+                "encoding": {
+                  "x": {
+                    "title": "PIB per capita PPC (log)"
+                  }
+                },
+                "transform": [
+                  {
+                    "filter": "datum.papel != 'Outros países' && datum.papel != 'UF'"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "visual": "ranking",
+        "altura": 300,
+        "css": ".ex td,.ex th{white-space:normal;padding:2px 3px}.ex td{font-size:10px}"
+      }
+    ],
+    "municipios": [
+      [
+        {
+          "visual": "nav_curva",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_trajetorias",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_razao",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "nav_municipios",
+          "altura": 30,
+          "na_faixa": true,
+          "marcador": "nav_ativa"
+        },
+        {
+          "visual": "nav_recife",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_como_ler",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "secao",
+          "altura": 32,
+          "na_faixa": true
+        },
+        {
+          "visual": "filtros_botao",
+          "altura": 32,
+          "largura": 110,
+          "na_faixa": true
+        }
+      ],
+      {
+        "visual": "titulo",
+        "altura": 96,
+        "na_faixa": true
+      },
+      {
+        "visual": "contexto",
+        "altura": 52,
+        "na_faixa": true
+      },
+      {
+        "visual": "placar",
+        "altura": 176,
+        "na_faixa": true,
+        "css": ".pl{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:8px}.k{min-height:76px}"
+      },
+      {
+        "visual": "leitura",
+        "altura": 76
+      },
+      {
+        "visual": "conclusao",
+        "altura": 420
+      },
+      {
+        "visual": "mapa",
+        "altura": 380,
+        "rodape": 120,
+        "titulo": "Participação das motos na frota"
+      },
+      {
+        "visual": "dispersao_municipios",
+        "altura": 300,
+        "rodape": 120,
+        "titulo": "Fatia das motos e PIB per capita"
+      }
+    ],
+    "recife": [
+      [
+        {
+          "visual": "nav_curva",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_trajetorias",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_razao",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "nav_municipios",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_recife",
+          "altura": 30,
+          "na_faixa": true,
+          "marcador": "nav_ativa"
+        },
+        {
+          "visual": "nav_como_ler",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "secao",
+          "altura": 32,
+          "na_faixa": true
+        },
+        {
+          "visual": "filtros_botao",
+          "altura": 32,
+          "largura": 110,
+          "na_faixa": true
+        }
+      ],
+      {
+        "visual": "titulo",
+        "altura": 96,
+        "na_faixa": true
+      },
+      {
+        "visual": "contexto",
+        "altura": 52,
+        "na_faixa": true
+      },
+      {
+        "visual": "placar",
+        "altura": 176,
+        "na_faixa": true,
+        "css": ".pl{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:8px}.k{min-height:76px}"
+      },
+      {
+        "visual": "leitura",
+        "altura": 76
+      },
+      {
+        "visual": "conclusao",
+        "altura": 360
+      },
+      {
+        "visual": "frota_municipio",
+        "altura": 260,
+        "rodape": 110,
+        "titulo": "Motos e automóveis, mês a mês"
+      },
+      {
+        "visual": "indices",
+        "altura": 260,
+        "rodape": 120,
+        "titulo": "Ritmo: município, UF e Brasil"
+      },
+      {
+        "visual": "comparacao",
+        "altura": 260,
+        "css": ".ex tr>*:nth-child(2),.ex tr>*:nth-child(3){display:none}.ex td,.ex th{white-space:normal;padding:2px 3px}.ex td{font-size:10px}"
+      }
+    ],
+    "como_ler": [
+      [
+        {
+          "visual": "nav_curva",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_trajetorias",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_razao",
+          "altura": 30,
+          "na_faixa": true
+        }
+      ],
+      [
+        {
+          "visual": "nav_municipios",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_recife",
+          "altura": 30,
+          "na_faixa": true
+        },
+        {
+          "visual": "nav_como_ler",
+          "altura": 30,
+          "na_faixa": true,
+          "marcador": "nav_ativa"
+        }
+      ],
+      {
+        "visual": "secao",
+        "altura": 24,
+        "na_faixa": true
+      },
+      {
+        "visual": "titulo",
+        "altura": 96,
+        "na_faixa": true
+      },
+      {
+        "visual": "leitura",
+        "altura": 76
+      },
+      {
+        "visual": "conclusao",
+        "altura": 200,
+        "css": "p,li{font-size:12px}"
+      },
+      {
+        "visual": "testes",
+        "altura": 440,
+        "titulo": "Os testes do pré-registro",
+        "css": ".ex tr>*:nth-child(3),.ex tr>*:nth-child(7){display:none}.ex td,.ex th{white-space:normal;padding:2px 3px}.ex td{font-size:10px}"
+      },
+      {
+        "visual": "limites",
+        "altura": 400,
+        "css": "p,li{font-size:12px}"
+      },
+      {
+        "visual": "metodo",
+        "altura": 390,
+        "css": ".cols{column-count:1;height:auto}p,li{font-size:12px}"
+      },
+      {
+        "visual": "fontes",
+        "altura": 280,
+        "css": "p,li{font-size:12px}"
+      }
+    ]
+  }
+}

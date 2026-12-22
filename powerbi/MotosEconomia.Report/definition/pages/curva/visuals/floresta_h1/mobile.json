@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 1420,
+    "z": 19000,
+    "width": 308.0,
+    "height": 340,
+    "tabOrder": 19000
+  },
+  "objects": {
+    "vega": [
+      {
+        "properties": {
+          "jsonSpec": {
+            "expr": {
+              "Literal": {
+                "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"padding\": {\n    \"left\": 2,\n    \"top\": 2,\n    \"right\": 58,\n    \"bottom\": 4\n  },\n  \"transform\": [\n    {\n      \"filter\": \"datum[''Hipótese do teste''] == ''H1''\"\n    },\n    {\n      \"calculate\": \"datum[''Teste''] + '' ('' + datum[''Estatística do teste''] + '')''\",\n      \"as\": \"linha\"\n    }\n  ],\n  \"encoding\": {\n    \"y\": {\n      \"field\": \"linha\",\n      \"type\": \"nominal\",\n      \"sort\": {\n        \"field\": \"ordem_teste\",\n        \"order\": \"ascending\"\n      },\n      \"title\": null,\n      \"axis\": {\n        \"labelLimit\": 260,\n        \"ticks\": false,\n        \"labelAlign\": \"left\",\n        \"labelPadding\": 0,\n        \"labelOffset\": -13,\n        \"domain\": false\n      }\n    },\n    \"tooltip\": [\n      {\n        \"field\": \"Teste\"\n      },\n      {\n        \"field\": \"Grupo do teste\",\n        \"title\": \"Grupo\"\n      },\n      {\n        \"field\": \"Estatística do teste\",\n        \"title\": \"Estatística\"\n      },\n      {\n        \"field\": \"Estimativa do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"Estimativa\",\n        \"format\": \"+.3f\"\n      },\n      {\n        \"field\": \"IC inferior do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"IC inferior\",\n        \"format\": \"+.3f\"\n      },\n      {\n        \"field\": \"IC superior do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"IC superior\",\n        \"format\": \"+.3f\"\n      },\n      {\n        \"field\": \"p do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"p\",\n        \"format\": \".3f\"\n      },\n      {\n        \"field\": \"n do teste\",\n        \"type\": \"quantitative\",\n        \"title\": \"n\",\n        \"format\": \",.0f\"\n      },\n      {\n        \"field\": \"Resultado do teste\",\n        \"title\": \"Resultado\"\n      }\n    ]\n  },\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#A19F9D\",\n        \"strokeDash\": [\n          4,\n          3\n        ]\n      },\n      \"encoding\": {\n        \"y\": null,\n        \"x\": {\n          \"datum\": 0,\n          \"type\": \"quantitative\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#8A8886\",\n        \"strokeWidth\": 2\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"IC inferior do teste\",\n          \"type\": \"quantitative\",\n          \"title\": \"Estimativa (b ou rho) e IC de 95 %\",\n          \"scale\": {\n            \"zero\": true,\n            \"nice\": true\n          }\n        },\n        \"x2\": {\n          \"field\": \"IC superior do teste\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"point\",\n        \"filled\": true,\n        \"shape\": \"square\",\n        \"size\": 70,\n        \"stroke\": \"#191919\",\n        \"strokeWidth\": 1.5\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"Estimativa do teste\",\n          \"type\": \"quantitative\",\n          \"title\": \"Estimativa (b ou rho) e IC de 95 %\",\n          \"scale\": {\n            \"zero\": true,\n            \"nice\": true\n          }\n        },\n        \"fill\": {\n          \"condition\": {\n            \"test\": \"datum[''Grupo do teste''] == ''Principal''\",\n            \"value\": \"#191919\"\n          },\n          \"value\": \"#FFFFFF\"\n        }\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"calculate\": \"datum[''p do teste''] < 0.001 ? ''p < 0,001'' : ''p '' + format(datum[''p do teste''], ''.2f'')\",\n          \"as\": \"rot_p\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"fontSize\": 10,\n        \"color\": \"#605E5C\",\n        \"align\": \"left\",\n        \"dx\": 8\n      },\n      \"encoding\": {\n        \"x\": {\n          \"value\": {\n            \"expr\": \"width\"\n          }\n        },\n        \"text\": {\n          \"field\": \"rot_p\"\n        }\n      }\n    }\n  ],\n  \"width\": 284,\n  \"height\": 286\n}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualContainerObjects": {
+    "title": [
+      {
+        "properties": {
+          "text": {
+            "expr": {
+              "Literal": {
+                "Value": "'H1 e as robustezes'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

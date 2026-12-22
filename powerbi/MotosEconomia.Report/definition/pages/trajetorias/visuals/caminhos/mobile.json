@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.2.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 1400,
+    "z": 19000,
+    "width": 308.0,
+    "height": 300,
+    "tabOrder": 19000
+  },
+  "objects": {
+    "vega": [
+      {
+        "properties": {
+          "jsonSpec": {
+            "expr": {
+              "Literal": {
+                "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"transform\": [\n    {\n      \"filter\": \"isValid(datum[''Motos por mil (ano)'']) && isValid(datum[''PIB PPC (ano)'']) && datum[''Motos por mil (ano)''] > 0 && datum[''PIB PPC (ano)''] > 0\"\n    },\n    {\n      \"joinaggregate\": [\n        {\n          \"op\": \"min\",\n          \"field\": \"Ano\",\n          \"as\": \"primeiro\"\n        },\n        {\n          \"op\": \"max\",\n          \"field\": \"Ano\",\n          \"as\": \"ultimo\"\n        }\n      ],\n      \"groupby\": [\n        \"País\"\n      ]\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"line\",\n        \"strokeWidth\": 1.8,\n        \"point\": {\n          \"size\": 10\n        }\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"\",\n          \"axis\": {\n            \"format\": \"~s\",\n            \"labelFlush\": true,\n            \"tickCount\": 3,\n            \"labelOverlap\": true\n          },\n          \"field\": \"PIB PPC (ano)\"\n        },\n        \"y\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"\",\n          \"axis\": {\n            \"format\": \"~s\",\n            \"tickCount\": 4,\n            \"labelFlush\": true,\n            \"labelOverlap\": true\n          },\n          \"field\": \"Motos por mil (ano)\"\n        },\n        \"color\": {\n          \"field\": \"País\",\n          \"type\": \"nominal\",\n          \"legend\": null,\n          \"scale\": {\n            \"range\": [\n              \"#191919\",\n              \"#605E5C\",\n              \"#A19F9D\",\n              \"#3C3C41\",\n              \"#8A8886\",\n              \"#7A7574\",\n              \"#C8C6C4\",\n              \"#323130\"\n            ]\n          },\n          \"condition\": {\n            \"test\": \"datum[''País''] == ''Brasil''\",\n            \"value\": \"#F2C811\"\n          }\n        },\n        \"detail\": {\n          \"field\": \"País\"\n        },\n        \"order\": {\n          \"field\": \"Ano\"\n        },\n        \"opacity\": {\n          \"condition\": [\n            {\n              \"test\": \"datum.__selected__ == ''off''\",\n              \"value\": 0.2\n            },\n            {\n              \"test\": \"datum[''Motos por mil (ano)__highlightStatus''] == ''off''\",\n              \"value\": 0.2\n            }\n          ],\n          \"value\": 1.0\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"País\"\n          },\n          {\n            \"field\": \"Ano\",\n            \"type\": \"quantitative\",\n            \"format\": \"d\"\n          },\n          {\n            \"field\": \"Motos por mil (ano)\",\n            \"type\": \"quantitative\",\n            \"title\": \"Motos por mil hab.\",\n            \"format\": \",.1f\"\n          },\n          {\n            \"field\": \"PIB PPC (ano)\",\n            \"type\": \"quantitative\",\n            \"title\": \"PIB per capita PPC (US$)\",\n            \"format\": \",.0f\"\n          }\n        ]\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"joinaggregate\": [\n            {\n              \"op\": \"distinct\",\n              \"field\": \"País\",\n              \"as\": \"n_paises\"\n            }\n          ]\n        },\n        {\n          \"filter\": \"datum.n_paises <= 8 && datum[''Ano''] == datum.ultimo\"\n        },\n        {\n          \"calculate\": \"datum[''País'']\",\n          \"as\": \"rotulo\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"dx\": 5,\n        \"fontSize\": 9\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"\",\n          \"axis\": {\n            \"format\": \"~s\",\n            \"labelFlush\": true,\n            \"tickCount\": 3,\n            \"labelOverlap\": true\n          },\n          \"field\": \"PIB PPC (ano)\"\n        },\n        \"y\": {\n          \"type\": \"quantitative\",\n          \"scale\": {\n            \"type\": \"log\",\n            \"nice\": false,\n            \"padding\": 12\n          },\n          \"title\": \"\",\n          \"axis\": {\n            \"format\": \"~s\",\n            \"tickCount\": 4,\n            \"labelFlush\": true,\n            \"labelOverlap\": true\n          },\n          \"field\": \"Motos por mil (ano)\"\n        },\n        \"text\": {\n          \"field\": \"rotulo\"\n        },\n        \"color\": {\n          \"field\": \"País\",\n          \"type\": \"nominal\",\n          \"legend\": null,\n          \"scale\": {\n            \"range\": [\n              \"#191919\",\n              \"#605E5C\",\n              \"#A19F9D\",\n              \"#3C3C41\",\n              \"#8A8886\",\n              \"#7A7574\",\n              \"#C8C6C4\",\n              \"#323130\"\n            ]\n          },\n          \"condition\": {\n            \"test\": \"datum[''País''] == ''Brasil''\",\n            \"value\": \"#F2C811\"\n          }\n        }\n      }\n    }\n  ],\n  \"width\": 284,\n  \"height\": 246,\n  \"autosize\": {\n    \"type\": \"fit\",\n    \"contains\": \"padding\"\n  },\n  \"padding\": {\n    \"left\": 4,\n    \"top\": 12,\n    \"bottom\": 8,\n    \"right\": 64\n  }\n}'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualContainerObjects": {
+    "title": [
+      {
+        "properties": {
+          "text": {
+            "expr": {
+              "Literal": {
+                "Value": "'Renda (x) × motos por mil (y), log'"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

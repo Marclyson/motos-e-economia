@@ -31,4 +31,10 @@ Os testes foram fixados em pre-registro.md antes de cruzar frota e renda.
 - Banco Mundial, PIB per capita PPC (World Development Indicators), CC BY 4.0;
 - ITF/OCDE, motos e carros por mil habitantes (Transport equipment indicators), uso com referência à fonte.
 
+## Segurança
+
+O projeto não usa segredo: todas as fontes são abertas e sem chave, e não há variável de ambiente para configurar. O `.env` fica fora do Git por prevenção. As planilhas da Senatran que vêm compactadas só são extraídas depois de conferir o nome de cada arquivo do pacote. O Dependabot avisa das atualizações de pacotes e de Actions.
+
+## Licença
+
 Código sob MIT. Projeto de estudo com dados abertos, sem relação com a Senatran, o IBGE, o Banco Mundial ou a OCDE.

@@ -2,6 +2,9 @@
 
 Quantas motos um país tem diz algo sobre a renda dele? A frota de duas rodas do Brasil, de Pernambuco e do Recife, de 2013 a 2026, comparada com a renda dos municípios e com cerca de 50 países.
 
+- Case com os resultados: https://projetos.domeanalytics.com.br/motos-e-economia/
+- Painel publicado: https://projetos.domeanalytics.com.br/projetos/demos/motos-e-economia/
+
 ## Como rodar
 
 ```

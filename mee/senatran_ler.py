@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -22,6 +24,7 @@ BRONZE = RAIZ / "dados" / "bronze" / "senatran"
 TMP = RAIZ / "dados" / "tmp"
 BANCO = RAIZ / "dados" / "mee.duckdb"
 USER_AGENT = "Mozilla/5.0 (estudo com dados abertos)"
+PAUSAS = (5, 15)  # segundos de espera antes da segunda e da terceira tentativa de baixar
 
 COLUNAS = [
     "UF", "MUNICIPIO", "TOTAL", "AUTOMOVEL", "BONDE", "CAMINHAO", "CAMINHAO TRATOR", "CAMINHONETE",
@@ -145,13 +148,23 @@ def gravar_bronze(con, ano, mes, arquivo, url, hash_arquivo, registros):
 
 
 def baixar(url, destino):
+    """Baixa com até três tentativas: o gov.br às vezes não responde. Erro 4xx não adianta repetir."""
     if destino.exists():
         return destino
     destino.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     parcial = destino.with_suffix(destino.suffix + ".parcial")
-    with urllib.request.urlopen(req, timeout=180) as r, open(parcial, "wb") as f:
-        shutil.copyfileobj(r, f)
+    for pausa in (*PAUSAS, None):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r, open(parcial, "wb") as f:
+                shutil.copyfileobj(r, f)
+            break
+        except OSError as e:  # URLError, HTTPError, tempo esgotado e conexão perdida
+            definitivo = isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429
+            if pausa is None or definitivo:
+                raise
+            print(f"{destino.name}: {e}; nova tentativa em {pausa} s")
+            time.sleep(pausa)
     parcial.replace(destino)
     return destino
 

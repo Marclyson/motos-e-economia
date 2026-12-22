@@ -1,13 +1,17 @@
+import io
 import shutil
+import urllib.error
 import uuid
 from pathlib import Path
 
 import duckdb
 import pytest
 
+from mee import senatran_ler
 from mee.senatran_ler import (
     RAIZ,
     achar_bsdtar,
+    baixar,
     extrair,
     gravar_bronze,
     ler_linhas,
@@ -126,3 +130,81 @@ def test_bronze_nao_grava_duas_vezes(linhas_2026):
 def test_nome_inseguro(nome):
     with pytest.raises(ValueError):
         nome_seguro(nome)
+
+
+URL = "https://exemplo.gov.br/frota.xlsx"
+
+
+class RespostaQueCai(io.BytesIO):
+    """Entrega um pedaço do arquivo e perde a conexão."""
+
+    def read(self, *args):
+        pedaco = super().read(4)
+        if not pedaco:
+            raise ConnectionResetError("conexão caiu no meio")
+        return pedaco
+
+
+@pytest.fixture
+def rede(monkeypatch):
+    """Troca a rede por uma fila de respostas e anota as pausas, sem esperar de verdade."""
+    fila, chamadas, pausas = [], [], []
+
+    def urlopen(req, timeout):
+        chamadas.append(req.full_url)
+        resposta = fila.pop(0)
+        if isinstance(resposta, Exception):
+            raise resposta
+        return resposta
+
+    monkeypatch.setattr(senatran_ler.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(senatran_ler.time, "sleep", pausas.append)
+    return fila, chamadas, pausas
+
+
+def sem_rede():
+    return urllib.error.URLError(OSError(101, "Network is unreachable"))
+
+
+def erro_http(codigo):
+    return urllib.error.HTTPError(URL, codigo, "erro", {}, None)
+
+
+def test_baixar_tenta_de_novo_quando_a_rede_falha(pasta, rede):
+    fila, chamadas, pausas = rede
+    fila += [sem_rede(), erro_http(503), io.BytesIO(b"planilha")]
+    assert baixar(URL, pasta / "frota.xlsx").read_bytes() == b"planilha"
+    assert len(chamadas) == 3
+    assert pausas == list(senatran_ler.PAUSAS)
+
+
+def test_baixar_desiste_na_terceira_falha(pasta, rede):
+    fila, chamadas, pausas = rede
+    fila += [sem_rede(), sem_rede(), sem_rede()]
+    with pytest.raises(urllib.error.URLError, match="unreachable"):
+        baixar(URL, pasta / "frota.xlsx")
+    assert len(chamadas) == 3
+    assert len(pausas) == 2
+    assert not (pasta / "frota.xlsx").exists()
+
+
+def test_baixar_nao_insiste_em_arquivo_que_nao_existe(pasta, rede):
+    fila, chamadas, pausas = rede
+    fila += [erro_http(404)]
+    with pytest.raises(urllib.error.HTTPError):
+        baixar(URL, pasta / "frota.xlsx")
+    assert len(chamadas) == 1
+    assert pausas == []
+
+
+def test_baixar_recomeca_o_arquivo_quando_a_conexao_cai_no_meio(pasta, rede):
+    fila, _, _ = rede
+    fila += [RespostaQueCai(b"pedaco velho"), io.BytesIO(b"novo")]
+    assert baixar(URL, pasta / "frota.xlsx").read_bytes() == b"novo"
+
+
+def test_baixar_nao_usa_a_rede_se_o_arquivo_ja_existe(pasta, rede):
+    _, chamadas, _ = rede
+    (pasta / "frota.xlsx").write_bytes(b"ja baixado")
+    assert baixar(URL, pasta / "frota.xlsx").read_bytes() == b"ja baixado"
+    assert chamadas == []
